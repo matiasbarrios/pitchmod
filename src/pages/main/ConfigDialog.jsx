@@ -136,6 +136,18 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                     </section>
                 )}
 
+                <section>
+                    <h2>Controls</h2>
+                    <label className='config-row'>
+                        <span>Show Sustain button</span>
+                        <input
+                            type='checkbox'
+                            checked={settings.showSustain}
+                            onChange={e => update({ showSustain: e.target.checked })}
+                        />
+                    </label>
+                </section>
+
                 <div className='config-actions'>
                     <button type='submit'>Done</button>
                 </div>

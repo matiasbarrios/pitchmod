@@ -10,6 +10,8 @@ const DEFAULTS = {
     outputName: null,
     globalChannel: 1,
     extChannel: 16,
+    // Preferencia de la pantalla, no de MIDI: se guarda junto con el resto.
+    showSustain: false,
 };
 
 

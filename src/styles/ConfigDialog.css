@@ -71,6 +71,13 @@
     font: inherit;
 }
 
+.config-row input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #c8202f;
+}
+
 .config-note {
     margin: 4px 0 0;
     opacity: 0.65;

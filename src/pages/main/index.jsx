@@ -134,7 +134,9 @@ const MainPage = () => {
                     <div className='control-pitch'>
                         <PitchBender onChange={p => bendSender.push(bendFromPosition(p))} />
                     </div>
-                    <NordButton label='Sustain' mode='momentary' on={sustain} onChange={setSustain} />
+                    {midi.settings.showSustain && (
+                        <NordButton label='Sustain' mode='momentary' on={sustain} onChange={setSustain} />
+                    )}
                 </div>
                 <div className='controls-right'>
                     <ModWheel label='Vibrato wheel' value={wheel} onChange={moveWheel} />
