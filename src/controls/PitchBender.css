@@ -1,0 +1,44 @@
+.pitch-bender {
+    position: relative;
+    width: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: grab;
+    --scale: 1;
+}
+
+.pitch-bender:active {
+    cursor: grabbing;
+}
+
+.pitch-bender-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: scale(var(--scale));
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+.pitch-bender-slot {
+    position: absolute;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #000 0%, #0b0706 55%, #140c09 100%);
+    box-shadow:
+        inset 0 6px 10px rgba(0, 0, 0, 0.95),
+        inset 0 -2px 4px rgba(255, 255, 255, 0.04),
+        0 1px 0 rgba(255, 255, 255, 0.12),
+        0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.pitch-bender-wood-anchor {
+    position: absolute;
+}
+
+.pitch-bender-wood {
+    display: block;
+    will-change: transform;
+    filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.7));
+}
