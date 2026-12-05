@@ -13,7 +13,15 @@ npm run dev
 ```
 
 Abrí http://localhost:5180 en **Chrome** (tiene Web MIDI) y aceptá el permiso de
-MIDI. Arriba se elige la salida MIDI y el canal.
+MIDI. Arriba se eligen el modelo, el dispositivo y los canales.
+
+**Nord Electro 6:** en el Nord, External KBD to Lo (Shift+KBD Split) y la sección
+que se quiere doblar en LO (Shift + su On/Off, LED rojo). La app escucha las
+teclas por el canal global y las devuelve por el canal External KBD junto con el
+bend. Si Reaper está haciendo el mismo reenvío, desarmá ese track: si no, las
+notas llegan dos veces.
+
+**Nord Electro 7:** el bend va directo por el canal global, sin reenvío.
 
 - `npm test`: tests.
 - `npm run lint`: lint.
