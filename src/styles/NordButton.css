@@ -45,3 +45,21 @@
     transform: translateY(1px);
     filter: brightness(0.93);
 }
+
+.nord-button-leds {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.nord-button-led-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}

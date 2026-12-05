@@ -114,19 +114,31 @@ export const useMidi = () => {
         transportRef.current.send(outputId, bytes);
     }, [outputId]);
 
-    // Avisa de cada nota que llega por la entrada elegida (para la luz verde),
-    // sin pasar por el estado de React: una nota no tiene que redibujar la app.
+    // Avisa de cada nota (para la luz verde) y de cada CC (para que los
+    // controles sigan lo que se toca en el panel del Nord) que llegan por la
+    // entrada elegida, sin pasar por el estado de React.
     const noteListenersRef = useRef(new Set());
+    const ccListenersRef = useRef(new Set());
     const subscribeNotes = useCallback((callback) => {
         noteListenersRef.current.add(callback);
         return () => noteListenersRef.current.delete(callback);
+    }, []);
+    // callback(channel, controller, value)
+    const subscribeControlChanges = useCallback((callback) => {
+        ccListenersRef.current.add(callback);
+        return () => ccListenersRef.current.delete(callback);
     }, []);
 
     useEffect(() => {
         if (!inputId || !transportRef.current) return undefined;
         return transportRef.current.listen(inputId, (data) => {
             const type = data[0] & 0xF0;
-            if (type === 0x90 || type === 0x80) noteListenersRef.current.forEach(cb => cb(data));
+            if (type === 0x90 || type === 0x80) {
+                noteListenersRef.current.forEach(cb => cb(data));
+            } else if (type === 0xB0) {
+                const channel = (data[0] & 0x0F) + 1;
+                ccListenersRef.current.forEach(cb => cb(channel, data[1], data[2]));
+            }
         });
     }, [inputId, status]);
 
@@ -150,8 +162,10 @@ export const useMidi = () => {
         update,
         forwarding,
         performanceChannel,
+        globalChannel,
         send,
         subscribeNotes,
+        subscribeControlChanges,
     };
 };
 

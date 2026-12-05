@@ -58,13 +58,33 @@ body {
 .controls {
     flex: 1;
     display: flex;
-    flex-direction: column;
-    gap: 32px;
+    flex-wrap: wrap;
+    gap: 24px 40px;
     align-items: center;
     justify-content: center;
     padding: 16px;
 }
 
+.controls-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+}
+
+.controls-right {
+    display: flex;
+    align-items: center;
+    gap: 24px 40px;
+}
+
+/* En vertical, el botón VIBE va debajo de la rueda, centrado con ella. */
+@media (orientation: portrait) {
+    .controls-right {
+        flex-direction: column;
+    }
+}
+
 .control-pitch {
-    width: min(90vw, 560px);
+    width: 300px;
 }

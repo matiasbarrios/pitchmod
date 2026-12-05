@@ -1,7 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import ModWheel from '../../components/ModWheel.jsx';
 import NordButton from '../../components/NordButton.jsx';
 import PitchBender from '../../components/PitchBender.jsx';
+import SourceButton from '../../components/SourceButton.jsx';
 import { bendFromPosition, controlChange, pitchBend } from '../../helpers/midi/messages.js';
+import {
+    CC_EFFECT2_AMOUNT,
+    CC_EFFECT2_ON,
+    CC_EFFECT2_SOURCE,
+    CC_EFFECT2_TYPE,
+    CC_MOD_WHEEL,
+    CC_SUSTAIN,
+    EFFECT2_SOURCES,
+    EFFECT2_TYPE_VIBE,
+    nearestSource,
+} from '../../helpers/midi/nordCC.js';
 import { createThrottledSender } from '../../helpers/midi/throttle.js';
 import { useMidi } from '../../helpers/midi/useMidi.js';
 import MidiLed from '../../components/MidiLed.jsx';
@@ -11,20 +24,27 @@ import ConfigDialog from './ConfigDialog.jsx';
 // Como mucho un mensaje de pitch bend cada 5 ms (200 por segundo): fluido para
 // el oído y lejos de saturar el MIDI USB.
 const BEND_INTERVAL_MS = 5;
-const CC_SUSTAIN = 64;
+const WHEEL_INTERVAL_MS = 10;
 
 
 const MainPage = () => {
     const midi = useMidi();
     const [configOpen, setConfigOpen] = useState(false);
     const [sustain, setSustain] = useState(false);
+    const [vibeSource, setVibeSource] = useState(null);
+    const [wheel, setWheel] = useState(0);
     const sendRef = useRef(midi.send);
     const channelRef = useRef(midi.performanceChannel);
+    const globalChannelRef = useRef(midi.globalChannel);
+    const isNord6 = midi.settings.model === 'nord6';
+    const isNord6Ref = useRef(isNord6);
 
     useEffect(() => {
         sendRef.current = midi.send;
         channelRef.current = midi.performanceChannel;
-    }, [midi.send, midi.performanceChannel]);
+        globalChannelRef.current = midi.globalChannel;
+        isNord6Ref.current = isNord6;
+    }, [midi.send, midi.performanceChannel, midi.globalChannel, isNord6]);
 
     // Al arrancar, si no hay salida (ni elegida ni un Nord Electro conectado),
     // se abre la configuración sola.
@@ -40,7 +60,46 @@ const MainPage = () => {
         sendRef.current(pitchBend(channelRef.current, value));
     }, BEND_INTERVAL_MS), []);
 
-    useEffect(() => () => bendSender.cancel(), [bendSender]);
+    // Rueda. Electro 6: Amount del Effect 2 (el Vibe). Electro 7: CC1, el
+    // vibrato del Synth. Los dos por el canal global: en modo LO el canal
+    // externo solo lee CC64 y CC11.
+    const wheelSender = useMemo(() => createThrottledSender((value) => {
+        const cc = isNord6Ref.current ? CC_EFFECT2_AMOUNT : CC_MOD_WHEEL;
+        sendRef.current(controlChange(globalChannelRef.current, cc, value));
+    }, WHEEL_INTERVAL_MS), []);
+
+    useEffect(() => () => {
+        bendSender.cancel();
+        wheelSender.cancel();
+    }, [bendSender, wheelSender]);
+
+    const moveWheel = (value) => {
+        setWheel(value);
+        wheelSender.push(value);
+    };
+
+    // Elegir la sección prende el Effect 2 en modo Vibe sobre esa sección.
+    const chooseVibeSource = (value) => {
+        setVibeSource(value);
+        const ch = midi.globalChannel;
+        midi.send(controlChange(ch, CC_EFFECT2_ON, 127));
+        midi.send(controlChange(ch, CC_EFFECT2_TYPE, EFFECT2_TYPE_VIBE));
+        midi.send(controlChange(ch, CC_EFFECT2_SOURCE, value));
+    };
+
+    // Lo que se toca en el panel del Nord se refleja en la app: las luces del
+    // source y la posición de la rueda.
+    const { subscribeControlChanges } = midi;
+    useEffect(() => subscribeControlChanges((channel, cc, value) => {
+        if (channel !== globalChannelRef.current || !isNord6Ref.current) return;
+        if (cc === CC_EFFECT2_SOURCE) setVibeSource(nearestSource(value));
+        else if (cc === CC_EFFECT2_ON && value === 0) setVibeSource(null);
+        else if (cc === CC_EFFECT2_TYPE && value !== EFFECT2_TYPE_VIBE) setVibeSource(null);
+        else if (cc === CC_EFFECT2_AMOUNT) {
+            setWheel(value);
+            wheelSender.reset();
+        }
+    }), [subscribeControlChanges, wheelSender]);
 
     // Al cambiar de salida o de canal, el próximo valor sale aunque sea igual.
     useEffect(() => {
@@ -71,10 +130,23 @@ const MainPage = () => {
                 </button>
             </header>
             <section className='controls'>
-                <div className='control-pitch'>
-                    <PitchBender onChange={p => bendSender.push(bendFromPosition(p))} />
+                <div className='controls-left'>
+                    <div className='control-pitch'>
+                        <PitchBender onChange={p => bendSender.push(bendFromPosition(p))} />
+                    </div>
+                    <NordButton label='Sustain' mode='momentary' on={sustain} onChange={setSustain} />
                 </div>
-                <NordButton label='Sustain' mode='momentary' on={sustain} onChange={setSustain} />
+                <div className='controls-right'>
+                    <ModWheel label='Vibrato wheel' value={wheel} onChange={moveWheel} />
+                    {isNord6 && (
+                        <SourceButton
+                            label='Vibe'
+                            options={EFFECT2_SOURCES}
+                            value={vibeSource}
+                            onChange={chooseVibeSource}
+                        />
+                    )}
+                </div>
             </section>
             <ConfigDialog open={configOpen} onClose={() => setConfigOpen(false)} midi={midi} />
         </main>
