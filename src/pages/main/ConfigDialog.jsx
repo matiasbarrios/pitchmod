@@ -1,0 +1,148 @@
+import { useEffect, useRef } from 'react';
+import { detectModel } from '../../helpers/midi/useMidi.js';
+import MidiLed from '../../components/MidiLed.jsx';
+import '../../styles/ConfigDialog.css';
+
+
+const CHANNELS = Array.from({ length: 16 }, (_, i) => i + 1);
+const MODEL_NAMES = { nord6: 'Nord Electro 6', nord7: 'Nord Electro 7' };
+
+const statusText = {
+    pending: 'Waiting for MIDI access…',
+    unsupported: 'This browser has no Web MIDI. Open it in Chrome.',
+    denied: 'MIDI access was not allowed.',
+};
+
+
+const PortSelect = ({ label, ports, value, onChange, children }) => {
+    // Si el puerto guardado no está conectado, se muestra igual para que se vea
+    // qué se había elegido.
+    const missing = value && !ports.some(p => p.name === value);
+    return (
+        <label className='config-row'>
+            <span>{label}</span>
+            <span className='config-control'>
+                {children}
+                <select value={value ?? ''} onChange={e => onChange(e.target.value)}>
+                    <option value=''>None</option>
+                    {ports.map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
+                    {missing && <option value={value}>{value} (not connected)</option>}
+                </select>
+            </span>
+        </label>
+    );
+};
+
+
+const ChannelSelect = ({ label, value, onChange }) => (
+    <label className='config-row'>
+        <span>{label}</span>
+        <select value={value} onChange={e => onChange(Number(e.target.value))}>
+            {CHANNELS.map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
+    </label>
+);
+
+
+const ConfigDialog = ({ open, onClose, midi }) => {
+    const ref = useRef(null);
+    const { settings, update } = midi;
+
+    useEffect(() => {
+        const dialog = ref.current;
+        if (open && !dialog.open) dialog.showModal();
+        if (!open && dialog.open) dialog.close();
+    }, [open]);
+
+    // '' = "None" elegido a mano: no se vuelve a elegir el Nord por defecto.
+    const chooseInput = (name) => {
+        const model = detectModel(name);
+        update(model ? { inputName: name, model } : { inputName: name });
+    };
+
+    return (
+        <dialog ref={ref} className='config-dialog' onClose={onClose}>
+            <form method='dialog'>
+                <h1>Configuration</h1>
+
+                <section>
+                    <h2>Nord MIDI device</h2>
+                    {midi.status === 'ready' ? (
+                        <>
+                            <PortSelect
+                                label='Its output'
+                                ports={midi.inputs}
+                                value={settings.inputName}
+                                onChange={chooseInput}
+                            >
+                                <MidiLed subscribe={midi.subscribeNotes} />
+                            </PortSelect>
+                            <PortSelect
+                                label='Its input'
+                                ports={midi.outputs}
+                                value={settings.outputName}
+                                onChange={name => update({ outputName: name })}
+                            >
+                                <span className='midi-led-spacer' />
+                            </PortSelect>
+                        </>
+                    ) : (
+                        <p className='config-note'>{statusText[midi.status]}</p>
+                    )}
+                </section>
+
+                <section>
+                    <h2>Match Nord MIDI channels set in System settings</h2>
+                    <ChannelSelect
+                        label='Global'
+                        value={settings.globalChannel}
+                        onChange={c => update({ globalChannel: c })}
+                    />
+                    {settings.model === 'nord6' && (
+                        <ChannelSelect
+                            label='Ext Kb'
+                            value={settings.extChannel}
+                            onChange={c => update({ extChannel: c })}
+                        />
+                    )}
+                </section>
+
+                <section>
+                    <h2>Model</h2>
+                    <label className='config-row'>
+                        <span>Model</span>
+                        <select value={settings.model} onChange={e => update({ model: e.target.value })}>
+                            {Object.entries(MODEL_NAMES).map(([key, name]) => (
+                                <option key={key} value={key}>{name}</option>
+                            ))}
+                        </select>
+                    </label>
+                </section>
+
+                {settings.model === 'nord6' && (
+                    <section>
+                        <h2>Instructions</h2>
+                        <ul className='config-instructions'>
+                            <li>
+                                In the Nord Electro, activate <b>EXTERNAL KBD TO LO</b> by
+                                pressing <b>SHIFT + KBD SPLIT</b>. The red LED below it should
+                                light up.
+                            </li>
+                            <li>
+                                Select which section (Organ, Piano, Synth) to apply to by
+                                pressing <b>SHIFT + ZONE SELECT</b> of the desired section(s).
+                            </li>
+                        </ul>
+                    </section>
+                )}
+
+                <div className='config-actions'>
+                    <button type='submit'>Done</button>
+                </div>
+            </form>
+        </dialog>
+    );
+};
+
+
+export default ConfigDialog;

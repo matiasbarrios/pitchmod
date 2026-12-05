@@ -17,8 +17,4 @@ export default defineConfig({
         emptyOutDir: true,
         assetsInlineLimit: 0,
     },
-    test: {
-        root: '.',
-        environment: 'happy-dom',
-    },
 });

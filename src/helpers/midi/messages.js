@@ -19,6 +19,13 @@ export const pitchBend = (channel, value) => {
 };
 
 
+export const controlChange = (channel, controller, value) => [
+    statusByte(0xB0, channel),
+    controller & 0x7F,
+    Math.min(127, Math.max(0, Math.round(value))),
+];
+
+
 // Posición normalizada (-1 a 1) a valor de 14 bits. El centro cae exacto en 8192
 // y los extremos en 0 y 16383.
 export const bendFromPosition = (position) => {

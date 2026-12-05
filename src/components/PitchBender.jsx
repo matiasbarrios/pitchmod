@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import woodUrl from '../assets/pitch-wood.png';
-import './PitchBender.css';
+import '../styles/PitchBender.css';
 
 
 // Medidas en píxeles de pitch-bender.png (181×102). El escenario se dibuja en

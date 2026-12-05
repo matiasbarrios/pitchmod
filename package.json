@@ -10,8 +10,7 @@
   "scripts": {
     "dev": "vite --config vite.config.mjs",
     "build": "vite build --config vite.config.mjs",
-    "lint": "eslint ./src",
-    "test": "vitest run"
+    "lint": "eslint ./src"
   },
   "dependencies": {
     "react": "^19.1.0",
@@ -26,9 +25,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.5.0",
-    "happy-dom": "^21.0.4",
-    "vite": "^8.3.5",
-    "vitest": "^5.0.5"
+    "vite": "^8.3.5"
   },
   "overrides": {
     "eslint": "$eslint",

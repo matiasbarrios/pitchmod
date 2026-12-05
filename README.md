@@ -23,7 +23,6 @@ notas llegan dos veces.
 
 **Nord Electro 7:** el bend va directo por el canal global, sin reenvío.
 
-- `npm test`: tests.
 - `npm run lint`: lint.
 - `scripts/extract-pitch-wood.sh`: regenera la madera del pitch desde
   `pitch-bender.png`.

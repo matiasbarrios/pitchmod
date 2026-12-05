@@ -3,10 +3,11 @@ import { createForwarder } from './forwarder.js';
 import { createWebMidiTransport } from './webMidi.js';
 
 
-const STORAGE_KEY = 'nordmod.midi';
+const STORAGE_KEY = 'nordmod.settings';
 const DEFAULTS = {
     model: 'nord6',
-    deviceName: null,
+    inputName: null,
+    outputName: null,
     globalChannel: 1,
     extChannel: 16,
 };
@@ -21,22 +22,26 @@ const loadSettings = () => {
 };
 
 
-// Elige el dispositivo guardado (por nombre, porque los ids cambian al
-// reconectar). Si no está, prefiere un Nord; si hay uno solo, usa ese. Si no,
-// ninguno: nunca se manda a todos, para no doblar también la Grandmother.
-const pickByName = (ports, savedName) => {
-    if (savedName === '') return null;
-    const saved = ports.find(p => p.name === savedName);
-    if (saved) return saved;
-    const nord = ports.find(p => /nord/i.test(p.name));
-    if (nord) return nord;
-    if (ports.length === 1) return ports[0];
-    return null;
+// Modelo según el nombre del puerto, si se reconoce ("Nord Electro 6 MIDI
+// Output" → nord6). Si no, null y queda el que se eligió a mano.
+const detectModel = (name) => {
+    const match = /electro\s*([67])/i.exec(name ?? '');
+    return match ? `nord${match[1]}` : null;
 };
 
 
-// Por USB, el Nord aparece como una entrada y una salida con el mismo nombre.
-// Se elige un dispositivo y se usan las dos.
+// Entrada y salida se guardan por nombre (los ids cambian al reconectar).
+// null = nunca se eligió: se usa el primer puerto cuyo nombre tenga "nord" y
+// "electro". '' = se eligió "None" a mano, y se respeta.
+const findByName = (ports, name) => ports.find(p => p.name === name) ?? null;
+
+const defaultNordPort = ports => ports.find(p => /nord/i.test(p.name) && /electro/i.test(p.name)) ?? null;
+
+const resolvePort = (ports, savedName) => (savedName === null
+    ? defaultNordPort(ports)
+    : findByName(ports, savedName));
+
+
 export const useMidi = () => {
     const [status, setStatus] = useState('pending');
     const [ports, setPorts] = useState({ outputs: [], inputs: [] });
@@ -73,13 +78,30 @@ export const useMidi = () => {
 
     const update = useCallback(changes => setSettings(s => ({ ...s, ...changes })), []);
 
-    const output = pickByName(ports.outputs, settings.deviceName);
-    const input = output ? ports.inputs.find(p => p.name === output.name) ?? null : null;
+    const output = resolvePort(ports.outputs, settings.outputName);
+    const input = resolvePort(ports.inputs, settings.inputName);
+
+    // Cuando se usa el puerto por defecto, se guarda como elegido, y el modelo se
+    // ajusta al nombre de la entrada si se reconoce.
+    const defaultInputName = settings.inputName === null ? input?.name ?? null : null;
+    const defaultOutputName = settings.outputName === null ? output?.name ?? null : null;
+    useEffect(() => {
+        if (!defaultInputName && !defaultOutputName) return;
+        setSettings((s) => {
+            const next = { ...s };
+            if (defaultOutputName) next.outputName = defaultOutputName;
+            if (defaultInputName) {
+                next.inputName = defaultInputName;
+                next.model = detectModel(defaultInputName) ?? s.model;
+            }
+            return next;
+        });
+    }, [defaultInputName, defaultOutputName]);
     const { model, globalChannel, extChannel } = settings;
     const forwarding = model === 'nord6' && globalChannel !== extChannel;
-    // Nord 6: el bend va por el External KBD, junto con las notas reenviadas.
-    // Nord 7: va directo por el canal global.
-    const bendChannel = model === 'nord6' ? extChannel : globalChannel;
+    // Canal del bend y el sustain. Nord 6: el External KBD, junto con las notas
+    // reenviadas (es lo que leen las secciones en LO). Nord 7: el canal global.
+    const performanceChannel = model === 'nord6' ? extChannel : globalChannel;
 
     // Las dependencias son los ids y no los objetos: la lista de puertos se arma
     // de nuevo en cada cambio de estado (por ejemplo, al abrir la entrada), y eso
@@ -91,6 +113,22 @@ export const useMidi = () => {
         if (!outputId || !transportRef.current) return;
         transportRef.current.send(outputId, bytes);
     }, [outputId]);
+
+    // Avisa de cada nota que llega por la entrada elegida (para la luz verde),
+    // sin pasar por el estado de React: una nota no tiene que redibujar la app.
+    const noteListenersRef = useRef(new Set());
+    const subscribeNotes = useCallback((callback) => {
+        noteListenersRef.current.add(callback);
+        return () => noteListenersRef.current.delete(callback);
+    }, []);
+
+    useEffect(() => {
+        if (!inputId || !transportRef.current) return undefined;
+        return transportRef.current.listen(inputId, (data) => {
+            const type = data[0] & 0xF0;
+            if (type === 0x90 || type === 0x80) noteListenersRef.current.forEach(cb => cb(data));
+        });
+    }, [inputId, status]);
 
     useEffect(() => {
         if (!forwarding || !inputId || !outputId || !transportRef.current) return undefined;
@@ -104,13 +142,18 @@ export const useMidi = () => {
 
     return {
         status,
+        inputs: ports.inputs,
         outputs: ports.outputs,
         output,
         input,
         settings,
         update,
         forwarding,
-        bendChannel,
+        performanceChannel,
         send,
+        subscribeNotes,
     };
 };
+
+
+export { detectModel };
