@@ -1,11 +1,18 @@
 .mod-wheel {
     position: relative;
-    height: 260px;
-    aspect-ratio: 88 / 230;
+    height: 280px;
+    aspect-ratio: 131 / 724;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     cursor: ns-resize;
+}
+
+/* Área táctil más ancha que la rueda, que es angosta para un dedo. */
+.mod-wheel::before {
+    content: '';
+    position: absolute;
+    inset: 0 -24px;
 }
 
 .mod-wheel-image {
@@ -15,46 +22,9 @@
     pointer-events: none;
 }
 
-/* Estrías sobre la parte plateada, perpendiculares al eje de la rueda: se
-   corren con el valor para que se vea girar. El patrón es más alto que la
-   rueda para que al correrlo no aparezcan bordes. */
-.mod-wheel-ribs {
+/* Muesca que sube con el valor. Se aplasta cerca de los extremos, como en
+   un cilindro visto de frente. */
+.mod-wheel-notch {
     position: absolute;
-    inset: 0;
-    overflow: hidden;
-    mask-size: 100% 100%;
-    -webkit-mask-size: 100% 100%;
-    mix-blend-mode: multiply;
     pointer-events: none;
-}
-
-.mod-wheel-ribs-pattern {
-    position: absolute;
-    top: -16px;
-    bottom: -16px;
-    left: 0;
-    right: 0;
-}
-
-/* Línea que marca la posición: una ranura oscura con un brillo abajo,
-   recortada a la parte plateada de la rueda. */
-.mod-wheel-mark-layer {
-    position: absolute;
-    inset: 0;
-    mask-size: 100% 100%;
-    -webkit-mask-size: 100% 100%;
-    pointer-events: none;
-}
-
-.mod-wheel-mark {
-    position: absolute;
-    left: -20%;
-    right: -20%;
-    background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.95) 0%,
-        rgba(15, 15, 15, 0.9) 65%,
-        rgba(255, 255, 255, 0.7) 82%,
-        rgba(255, 255, 255, 0) 100%
-    );
 }
