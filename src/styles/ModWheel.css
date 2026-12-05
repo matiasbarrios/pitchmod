@@ -6,6 +6,11 @@
     user-select: none;
     -webkit-user-select: none;
     cursor: ns-resize;
+    /* Inclinada como en el panel del Nord: baja hacia la derecha. La muesca
+       está adentro, así que rota con ella. Al rotar ocupa más de costado, y
+       el margen le hace lugar para no pisar a los vecinos. */
+    transform: rotate(-14.7deg);
+    margin-inline: 36px;
 }
 
 /* Área táctil más ancha que la rueda, que es angosta para un dedo. */
