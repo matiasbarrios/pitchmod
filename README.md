@@ -24,5 +24,8 @@ notas llegan dos veces.
 **Nord Electro 7:** el bend va directo por el canal global, sin reenvío.
 
 - `npm run lint`: lint.
+- `npm run cap-dev`: compila la web y la copia al proyecto Android.
+- `npm run cap-android`: abre el proyecto en Android Studio. Desde ahí, Run
+  instala la app en el celular.
 - `scripts/extract-pitch-wood.sh`: regenera la madera del pitch desde
   `pitch-bender.png`.

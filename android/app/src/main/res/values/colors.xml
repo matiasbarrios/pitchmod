@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Color promedio de la textura roja de la app. -->
+    <color name="nord_red">#8E1625</color>
+</resources>

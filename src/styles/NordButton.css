@@ -40,7 +40,8 @@
     pointer-events: none;
 }
 
-.nord-button-key:active .nord-button-face {
+.nord-button-key:active .nord-button-face,
+.nord-button-key.is-pressed .nord-button-face {
     transform: translateY(1px);
     filter: brightness(0.93);
 }

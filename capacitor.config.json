@@ -1,0 +1,10 @@
+{
+  "appId": "com.matiasbarrios.nordmod",
+  "appName": "NordMod",
+  "webDir": "dist",
+  "loggingBehavior": "none",
+  "server": {
+    "androidScheme": "https"
+  },
+  "backgroundColor": "#8E1625"
+}

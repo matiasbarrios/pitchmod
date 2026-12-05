@@ -74,7 +74,7 @@ const MainPage = () => {
                 <div className='control-pitch'>
                     <PitchBender onChange={p => bendSender.push(bendFromPosition(p))} />
                 </div>
-                <NordButton label='Sustain' on={sustain} onToggle={() => setSustain(s => !s)} />
+                <NordButton label='Sustain' mode='momentary' on={sustain} onChange={setSustain} />
             </section>
             <ConfigDialog open={configOpen} onClose={() => setConfigOpen(false)} midi={midi} />
         </main>
