@@ -46,16 +46,6 @@ const MainPage = () => {
         isNord6Ref.current = isNord6;
     }, [midi.send, midi.performanceChannel, midi.globalChannel, isNord6]);
 
-    // On start, if there is no output (neither chosen nor a compatible keyboard
-    // connected), the configuration opens by itself.
-    const hasOutput = Boolean(midi.output);
-    const askedRef = useRef(false);
-    useEffect(() => {
-        if (askedRef.current || midi.status !== 'ready') return;
-        askedRef.current = true;
-        if (!hasOutput) setConfigOpen(true);
-    }, [midi.status, hasOutput]);
-
     const bendSender = useMemo(() => createThrottledSender((value) => {
         sendRef.current(pitchBend(channelRef.current, value));
     }, BEND_INTERVAL_MS), []);
