@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { controlChange } from '../../helpers/midi/messages.js';
+import { CC_EXT_KBD_MODE, EXT_KBD_TO_LO } from '../../helpers/midi/nordCC.js';
 import { detectModel } from '../../helpers/midi/useMidi.js';
 import MidiLed from '../../components/MidiLed.jsx';
 import '../../styles/ConfigDialog.css';
@@ -58,6 +60,11 @@ const ConfigDialog = ({ open, onClose, midi }) => {
     const chooseInput = (name) => {
         const model = detectModel(name);
         update(model ? { inputName: name, model } : { inputName: name });
+    };
+
+    // Lo mismo que SHIFT + KBD SPLIT en el panel, por el canal global.
+    const setExtKbdToLo = () => {
+        midi.send(controlChange(midi.globalChannel, CC_EXT_KBD_MODE, EXT_KBD_TO_LO));
     };
 
     return (
@@ -124,13 +131,25 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                         <h2>Instructions</h2>
                         <ul className='config-instructions'>
                             <li>
-                                In the Nord Electro, activate <b>EXTERNAL KBD TO LO</b> by
-                                pressing <b>SHIFT + KBD SPLIT</b>. The red LED below it should
-                                light up.
+                                <div className='config-step'>
+                                    <span>
+                                        In the Nord Electro, activate <b>EXTERNAL KBD TO LO</b> by
+                                        pressing <b>SHIFT + KBD SPLIT</b>. The red LED below it should
+                                        light up.
+                                    </span>
+                                    <button
+                                        type='button'
+                                        className='config-step-action'
+                                        disabled={!midi.output}
+                                        onClick={setExtKbdToLo}
+                                    >
+                                        Set it now
+                                    </button>
+                                </div>
                             </li>
                             <li>
                                 Select which section (Organ, Piano, Synth) to apply to by
-                                pressing <b>SHIFT + ZONE SELECT</b> of the desired section(s).
+                                pressing <b>SHIFT + ZONE SELECT</b> of the desired section(s) until <b>LO</b> is on with a red LED.
                             </li>
                         </ul>
                     </section>

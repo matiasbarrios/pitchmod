@@ -73,18 +73,19 @@ body {
 }
 
 .controls-right {
+    /* VIBE siempre a la derecha de la rueda, también en pantallas chicas. */
     display: flex;
     align-items: center;
     gap: 24px 40px;
 }
 
-/* En vertical, el botón VIBE va debajo de la rueda, centrado con ella. */
-@media (orientation: portrait) {
-    .controls-right {
-        flex-direction: column;
-    }
-}
-
 .control-pitch {
     width: 300px;
+}
+
+/* Abajo y centrado, debajo de todos los controles. */
+.bottom-bar {
+    display: flex;
+    justify-content: center;
+    padding: 0 16px 20px;
 }

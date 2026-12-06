@@ -94,6 +94,30 @@
     margin-top: 6px;
 }
 
+.config-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.config-step-action {
+    flex: none;
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    background: #2a2022;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.config-step-action:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
 .config-actions {
     display: flex;
     justify-content: flex-end;

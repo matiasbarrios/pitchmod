@@ -134,9 +134,6 @@ const MainPage = () => {
                     <div className='control-pitch'>
                         <PitchBender onChange={p => bendSender.push(bendFromPosition(p))} />
                     </div>
-                    {midi.settings.showSustain && (
-                        <NordButton label='Sustain' mode='momentary' on={sustain} onChange={setSustain} />
-                    )}
                 </div>
                 <div className='controls-right'>
                     <ModWheel label='Vibrato wheel' value={wheel} onChange={moveWheel} />
@@ -150,6 +147,11 @@ const MainPage = () => {
                     )}
                 </div>
             </section>
+            {midi.settings.showSustain && (
+                <footer className='bottom-bar'>
+                    <NordButton label='Sustain' mode='momentary' on={sustain} onChange={setSustain} />
+                </footer>
+            )}
             <ConfigDialog open={configOpen} onClose={() => setConfigOpen(false)} midi={midi} />
         </main>
     );
