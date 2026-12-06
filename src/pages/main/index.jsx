@@ -87,11 +87,18 @@ const MainPage = () => {
         midi.send(controlChange(ch, CC_EFFECT2_SOURCE, value));
     };
 
-    // Lo que se toca en el panel del Nord se refleja en la app: las luces del
-    // source y la posición de la rueda.
+    // Lo que se toca en el teclado se refleja en la app. Electro 6: las luces
+    // del source y la perilla del Effect 2. Electro 7: la rueda física (CC1).
     const { subscribeControlChanges } = midi;
     useEffect(() => subscribeControlChanges((channel, cc, value) => {
-        if (channel !== globalChannelRef.current || !isNord6Ref.current) return;
+        if (channel !== globalChannelRef.current) return;
+        if (!isNord6Ref.current) {
+            if (cc === CC_MOD_WHEEL) {
+                setWheel(value);
+                wheelSender.reset();
+            }
+            return;
+        }
         if (cc === CC_EFFECT2_SOURCE) setVibeSource(nearestSource(value));
         else if (cc === CC_EFFECT2_ON && value === 0) setVibeSource(null);
         else if (cc === CC_EFFECT2_TYPE && value !== EFFECT2_TYPE_VIBE) setVibeSource(null);
