@@ -30,6 +30,9 @@ forwarding, disarm that track: otherwise notes arrive twice.
 **Nord Electro 7:** bend, the wheel (CC1) and sustain go straight to the
 global channel, with no forwarding.
 
+Mobile builds use Capacitor 9: Node 24 or newer, Xcode 27 and Android Studio
+2026.1.4 or newer.
+
 - `npm run lint`: lint.
 - `npm run cap-dev`: builds the web app and copies it into the Android and iOS
   projects.

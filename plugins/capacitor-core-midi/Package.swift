@@ -3,20 +3,20 @@ import PackageDescription
 
 let package = Package(
     name: "CapacitorCoreMidi",
-    platforms: [.iOS(.v15)],
+    platforms: [.iOS(.v16)],
     products: [
         .library(
             name: "CapacitorCoreMidi",
             targets: ["CoreMidiPlugin"])
     ],
     dependencies: [
-        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0")
+        .package(name: "capacitor-ios", path: "../../node_modules/@capacitor/ios")
     ],
     targets: [
         .target(
             name: "CoreMidiPlugin",
             dependencies: [
-                .product(name: "Capacitor", package: "capacitor-swift-pm")
+                .product(name: "Capacitor", package: "capacitor-ios")
             ],
             path: "ios/Sources/CoreMidiPlugin")
     ]

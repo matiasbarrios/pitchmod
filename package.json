@@ -5,7 +5,7 @@
   "description": "Pitch bend, vibrato wheel and sustain over USB MIDI, compatible with Nord Electro 6 and 7.",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "dev": "vite --config vite.config.mjs",
@@ -16,15 +16,15 @@
     "cap-ios": "npx cap open ios"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.3",
-    "@capacitor/core": "^8.6.3",
-    "@capacitor/ios": "^8.6.3",
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
     "capacitor-core-midi": "file:plugins/capacitor-core-midi",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/cli": "^9.1.0",
     "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^6.0.2",
     "eslint": "^10.4.0",
