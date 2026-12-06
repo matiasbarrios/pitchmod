@@ -1,5 +1,5 @@
 {
-  "name": "pitch-mod",
+  "name": "pitchmod",
   "private": true,
   "version": "1.0.0",
   "description": "Pitch bend, vibrato wheel and sustain over USB MIDI, compatible with Nord Electro 6 and 7.",
