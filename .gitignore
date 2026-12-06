@@ -3,3 +3,7 @@ dist/
 out/
 .DS_Store
 *.log
+
+# Swift Package Manager state of local plugins
+.swiftpm/
+.build/

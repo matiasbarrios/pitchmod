@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { createForwarder } from './forwarder.js';
+import { createNativeMidiTransport } from './nativeMidi.js';
 import { createWebMidiTransport } from './webMidi.js';
 
 
@@ -13,6 +15,12 @@ const DEFAULTS = {
     // A screen preference, not a MIDI one: stored with the rest.
     showSustain: false,
 };
+
+
+// iOS has no Web MIDI in its WebView: there it goes through CoreMIDI.
+const createTransport = Capacitor.getPlatform() === 'ios'
+    ? createNativeMidiTransport
+    : createWebMidiTransport;
 
 
 const loadSettings = () => {
@@ -53,7 +61,7 @@ export const useMidi = () => {
     useEffect(() => {
         let cancelled = false;
         let unsubscribe = () => {};
-        createWebMidiTransport()
+        createTransport()
             .then((transport) => {
                 if (cancelled) return;
                 transportRef.current = transport;

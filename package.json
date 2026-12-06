@@ -12,11 +12,14 @@
     "build": "vite build --config vite.config.mjs",
     "lint": "eslint ./src",
     "cap-dev": "vite build --config vite.config.mjs && npx cap sync",
-    "cap-android": "npx cap open android"
+    "cap-android": "npx cap open android",
+    "cap-ios": "npx cap open ios"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "capacitor-core-midi": "file:plugins/capacitor-core-midi",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

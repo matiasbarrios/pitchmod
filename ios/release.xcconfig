@@ -1,0 +1,2 @@
+// Signing team, per machine and not in the repo (see README).
+#include? "signing.xcconfig"

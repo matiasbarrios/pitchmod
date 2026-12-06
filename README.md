@@ -1,6 +1,7 @@
 # NordMod
 
-Pitch bend, vibrato wheel and sustain over USB MIDI from an Android phone,
+Pitch bend, vibrato wheel and sustain over USB MIDI from an Android phone or
+an iPhone,
 compatible with the 61-key Nord Electro 6 and 7, which have no pitch stick or
 mod wheel.
 
@@ -30,6 +31,17 @@ forwarding, disarm that track: otherwise notes arrive twice.
 global channel, with no forwarding.
 
 - `npm run lint`: lint.
-- `npm run cap-dev`: builds the web app and copies it into the Android project.
+- `npm run cap-dev`: builds the web app and copies it into the Android and iOS
+  projects.
 - `npm run cap-android`: opens the project in Android Studio. From there, Run
   installs the app on the phone.
+- `npm run cap-ios`: opens the project in Xcode. Run on an iPhone, or on
+  "My Mac (Designed for iPad)" to try it with the keyboard plugged into the Mac.
+  The iOS Simulator sees no MIDI devices.
+  Signing: create `ios/signing.xcconfig` (not in the repo) with
+  `DEVELOPMENT_TEAM = <your Apple team id>`. Leave the team field in Xcode's
+  Signing tab empty, so the project file doesn't get it.
+
+On Android, MIDI goes through the WebView's Web MIDI. iOS has no Web MIDI, so
+there it goes through CoreMIDI with the app's own plugin,
+`plugins/capacitor-core-midi`.

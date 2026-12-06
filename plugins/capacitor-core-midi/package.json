@@ -1,0 +1,15 @@
+{
+  "name": "capacitor-core-midi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MIDI over CoreMIDI for NordMod on iOS, where the WebView has no Web MIDI.",
+  "files": [
+    "ios/Sources/",
+    "Package.swift"
+  ],
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  }
+}

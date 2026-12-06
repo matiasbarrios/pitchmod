@@ -1,5 +1,5 @@
-// MIDI transport over Web MIDI (Chrome on the Mac and the Android WebView). A
-// native transport, if ever needed, should keep the same shape.
+// MIDI transport over Web MIDI (Chrome on the Mac and the Android WebView). On
+// iOS, nativeMidi.js takes its place with the same shape.
 
 const connected = ports => [...ports.values()]
     .filter(p => p.state === 'connected')
