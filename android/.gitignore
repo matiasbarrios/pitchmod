@@ -102,3 +102,8 @@ app/src/main/res/xml/config.xml
 
 # Android Studio settings: per machine, may name other projects.
 .idea/
+
+# Release signing, per machine
+keystore.properties
+*.jks
+*.keystore
