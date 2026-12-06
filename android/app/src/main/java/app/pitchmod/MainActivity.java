@@ -1,4 +1,4 @@
-package com.matiasbarrios.nordmod;
+package app.pitchmod;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

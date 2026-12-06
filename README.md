@@ -1,11 +1,11 @@
-# NordMod
+# Pitch Mod
 
 Pitch bend, vibrato wheel and sustain for the 61-key **Nord Electro 6 and 7**,
 from your phone over USB MIDI. These keyboards have no pitch stick or mod
 wheel: plug in an Android phone or an iPhone and you have them.
 
 <p align="center">
-  <img src="docs/screenshot.jpg" alt="NordMod: pitch lever, vibrato wheel and Vibe button" width="280">
+  <img src="docs/screenshot.jpg" alt="Pitch Mod: pitch lever, vibrato wheel and Vibe button" width="280">
 </p>
 
 <!-- TODO: store URLs -->

@@ -2,7 +2,7 @@ import SwiftUI
 import Capacitor
 
 @main
-struct NordModApp: App {
+struct PitchModApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {

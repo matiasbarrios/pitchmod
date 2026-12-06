@@ -1,6 +1,6 @@
 {
-  "appId": "com.matiasbarrios.nordmod",
-  "appName": "NordMod",
+  "appId": "app.pitchmod",
+  "appName": "Pitch Mod",
   "webDir": "dist",
   "loggingBehavior": "none",
   "server": {

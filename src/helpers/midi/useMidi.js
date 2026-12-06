@@ -5,7 +5,7 @@ import { createNativeMidiTransport } from './nativeMidi.js';
 import { createWebMidiTransport } from './webMidi.js';
 
 
-const STORAGE_KEY = 'nordmod.settings';
+const STORAGE_KEY = 'pitchmod.settings';
 const DEFAULTS = {
     model: 'nord6',
     inputName: null,

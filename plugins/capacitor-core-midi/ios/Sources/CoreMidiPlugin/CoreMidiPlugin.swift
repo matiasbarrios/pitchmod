@@ -33,13 +33,13 @@ public class CoreMidiPlugin: CAPPlugin, CAPBridgedPlugin {
 
     override public func load() {
         // On the main thread, so setup notifications arrive there too.
-        MIDIClientCreateWithBlock("NordMod" as CFString, &client) { [weak self] notification in
+        MIDIClientCreateWithBlock("Pitch Mod" as CFString, &client) { [weak self] notification in
             if notification.pointee.messageID == .msgSetupChanged {
                 self?.setupChanged()
             }
         }
-        MIDIOutputPortCreate(client, "NordMod Out" as CFString, &outPort)
-        MIDIInputPortCreateWithProtocol(client, "NordMod In" as CFString, ._1_0, &inPort) { [weak self] list, refCon in
+        MIDIOutputPortCreate(client, "Pitch Mod Out" as CFString, &outPort)
+        MIDIInputPortCreateWithProtocol(client, "Pitch Mod In" as CFString, ._1_0, &inPort) { [weak self] list, refCon in
             guard let self, let refCon else { return }
             self.receive(list, from: Self.uniqueID(from: refCon))
         }

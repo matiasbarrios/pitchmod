@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">NordMod</string>
-    <string name="title_activity_main">NordMod</string>
-    <string name="package_name">com.matiasbarrios.nordmod</string>
-    <string name="custom_url_scheme">com.matiasbarrios.nordmod</string>
+    <string name="app_name">Pitch Mod</string>
+    <string name="title_activity_main">Pitch Mod</string>
+    <string name="package_name">app.pitchmod</string>
+    <string name="custom_url_scheme">app.pitchmod</string>
 </resources>
