@@ -6,11 +6,12 @@ import '../styles/NordButton.css';
 const isActivationKey = e => e.key === ' ' || e.key === 'Enter';
 
 
-// Botón gris de panel Nord, con etiqueta y luz verde. Dos modos:
-// - 'toggle': cada toque cambia de estado.
-// - 'momentary': encendido solo mientras está apretado.
-// Responde al apoyar el dedo (pointerdown), sin esperar al click, y toma un solo
-// dedo, así funciona mientras se usa otro control con otro dedo.
+// Gray panel button with a label and a green light. Two modes:
+// - 'toggle': each tap flips the state.
+// - 'momentary': on only while held down.
+// It responds when the finger lands (pointerdown), without waiting for the
+// click, and takes a single finger, so it works while another finger uses
+// another control.
 const NordButton = ({ label, on, onChange, mode = 'toggle' }) => {
     const pointerRef = useRef(null);
     const momentary = mode === 'momentary';
@@ -27,7 +28,7 @@ const NordButton = ({ label, on, onChange, mode = 'toggle' }) => {
         try {
             e.currentTarget.setPointerCapture(e.pointerId);
         } catch {
-            // Sin captura igual se suelta con pointerup sobre el botón.
+            // Without capture it is still released by pointerup on the button.
         }
         press();
     };

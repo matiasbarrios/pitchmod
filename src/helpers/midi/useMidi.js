@@ -10,7 +10,7 @@ const DEFAULTS = {
     outputName: null,
     globalChannel: 1,
     extChannel: 16,
-    // Preferencia de la pantalla, no de MIDI: se guarda junto con el resto.
+    // A screen preference, not a MIDI one: stored with the rest.
     showSustain: false,
 };
 
@@ -24,17 +24,17 @@ const loadSettings = () => {
 };
 
 
-// Modelo según el nombre del puerto, si se reconoce ("Nord Electro 6 MIDI
-// Output" → nord6). Si no, null y queda el que se eligió a mano.
+// Model from the port name, if recognized ("Nord Electro 6 MIDI Output" →
+// nord6). Otherwise null, and the one chosen by hand stays.
 const detectModel = (name) => {
     const match = /electro\s*([67])/i.exec(name ?? '');
     return match ? `nord${match[1]}` : null;
 };
 
 
-// Entrada y salida se guardan por nombre (los ids cambian al reconectar).
-// null = nunca se eligió: se usa el primer puerto cuyo nombre tenga "nord" y
-// "electro". '' = se eligió "None" a mano, y se respeta.
+// Input and output are stored by name (ids change on reconnect).
+// null = never chosen: the first port whose name has "nord" and "electro" is
+// used. '' = "None" was chosen by hand, and is respected.
 const findByName = (ports, name) => ports.find(p => p.name === name) ?? null;
 
 const defaultNordPort = ports => ports.find(p => /nord/i.test(p.name) && /electro/i.test(p.name)) ?? null;
@@ -83,8 +83,8 @@ export const useMidi = () => {
     const output = resolvePort(ports.outputs, settings.outputName);
     const input = resolvePort(ports.inputs, settings.inputName);
 
-    // Cuando se usa el puerto por defecto, se guarda como elegido, y el modelo se
-    // ajusta al nombre de la entrada si se reconoce.
+    // When the default port is used, it is stored as chosen, and the model
+    // follows the input's name if recognized.
     const defaultInputName = settings.inputName === null ? input?.name ?? null : null;
     const defaultOutputName = settings.outputName === null ? output?.name ?? null : null;
     useEffect(() => {
@@ -101,13 +101,14 @@ export const useMidi = () => {
     }, [defaultInputName, defaultOutputName]);
     const { model, globalChannel, extChannel } = settings;
     const forwarding = model === 'nord6' && globalChannel !== extChannel;
-    // Canal del bend y el sustain. Nord 6: el External KBD, junto con las notas
-    // reenviadas (es lo que leen las secciones en LO). Nord 7: el canal global.
+    // Channel for bend and sustain. Nord 6: External KBD, along with the
+    // forwarded notes (that is what LO sections read). Nord 7: the global
+    // channel.
     const performanceChannel = model === 'nord6' ? extChannel : globalChannel;
 
-    // Las dependencias son los ids y no los objetos: la lista de puertos se arma
-    // de nuevo en cada cambio de estado (por ejemplo, al abrir la entrada), y eso
-    // no tiene que cortar el reenvío ni apagar notas.
+    // The dependencies are the ids, not the objects: the port list is rebuilt
+    // on every state change (for example, when opening the input), and that
+    // must not stop forwarding or turn notes off.
     const outputId = output?.id ?? null;
     const inputId = input?.id ?? null;
 
@@ -116,9 +117,9 @@ export const useMidi = () => {
         transportRef.current.send(outputId, bytes);
     }, [outputId]);
 
-    // Avisa de cada nota (para la luz verde) y de cada CC (para que los
-    // controles sigan lo que se toca en el panel del Nord) que llegan por la
-    // entrada elegida, sin pasar por el estado de React.
+    // Reports each note (for the green light) and each CC (so the controls
+    // follow what is played on the keyboard's panel) arriving on the chosen
+    // input, without going through React state.
     const noteListenersRef = useRef(new Set());
     const ccListenersRef = useRef(new Set());
     const subscribeNotes = useCallback((callback) => {

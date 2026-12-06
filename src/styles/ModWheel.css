@@ -6,14 +6,14 @@
     user-select: none;
     -webkit-user-select: none;
     cursor: ns-resize;
-    /* Inclinada como en el panel del Nord: baja hacia la derecha. La muesca
-       está adentro, así que rota con ella. Al rotar ocupa más de costado, y
-       el margen le hace lugar para no pisar a los vecinos. */
+    /* Tilted, going down to the right. The notch is inside, so it rotates
+       with it. Rotated, it takes more room sideways, and the margin makes
+       room so it doesn't overlap its neighbors. */
     transform: rotate(-14.7deg);
     margin-inline: 36px;
 }
 
-/* Área táctil más ancha que la rueda, que es angosta para un dedo. */
+/* Touch area wider than the wheel, which is narrow for a finger. */
 .mod-wheel::before {
     content: '';
     position: absolute;
@@ -27,8 +27,8 @@
     pointer-events: none;
 }
 
-/* Muesca que sube con el valor. Se aplasta cerca de los extremos, como en
-   un cilindro visto de frente. */
+/* Notch that rises with the value. It flattens near the ends, like on a
+   cylinder seen from the front. */
 .mod-wheel-notch {
     position: absolute;
     pointer-events: none;

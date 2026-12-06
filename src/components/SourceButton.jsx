@@ -2,9 +2,9 @@ import buttonUrl from '../assets/nord-button.png';
 import '../styles/NordButton.css';
 
 
-// Botón gris de panel Nord con una luz por opción, encima del botón. Arranca
-// sin ninguna prendida (value null); cada toque pasa a la siguiente opción y
-// después de la última vuelve a la primera. Nunca vuelve a "ninguna".
+// Gray panel button with one light per option, above the button. It starts
+// with none lit (value null); each tap moves to the next option, and after the
+// last one it goes back to the first. It never returns to "none".
 const SourceButton = ({ label, options, value, onChange }) => {
     const index = options.findIndex(o => o.value === value);
     const next = () => onChange(options[(index + 1) % options.length].value);
@@ -29,7 +29,7 @@ const SourceButton = ({ label, options, value, onChange }) => {
                     next();
                 }}
                 onClick={(e) => {
-                    // Solo teclado (Enter o espacio): el toque ya se manejó arriba.
+                    // Keyboard only (Enter or space): taps are already handled above.
                     if (e.detail === 0) next();
                 }}
             >

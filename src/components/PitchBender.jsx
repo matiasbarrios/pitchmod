@@ -3,8 +3,8 @@ import woodUrl from '../assets/pitch-wood.png';
 import '../styles/PitchBender.css';
 
 
-// Medidas en píxeles de pitch-bender.png (181×102). El escenario se dibuja en
-// estas unidades y después se escala al ancho disponible.
+// Measurements in stage units. The stage is drawn in these units and then
+// scaled to the available width.
 const STAGE_W = 260;
 const STAGE_H = 130;
 const ANGLE_DEG = -15;
@@ -12,15 +12,15 @@ const SLOT_W = 214;
 const SLOT_H = 56;
 const WOOD_W = 117;
 const WOOD_H = 71;
-// Centro de la madera respecto del centro de la ranura, en la imagen original.
+// Center of the wood relative to the center of the slot.
 const WOOD_OFFSET = { x: -0.5, y: -4.5 };
-// Recorrido máximo de la madera desde el centro, sobre el eje de la ranura.
+// Maximum travel of the wood from the center, along the slot's axis.
 const TRAVEL = 54;
-// Constante de tiempo del resorte al soltar, en milisegundos.
+// Spring time constant on release, in milliseconds.
 const SPRING_TAU_MS = 22;
-// Resistencia del resorte al alejarla del centro: cerca del centro la madera
-// sigue al dedo, y cuanto más lejos, más se queda atrás. Con 0.25 el dedo
-// tiene que recorrer un tercio más para llevarla al tope. 0 = sin resistencia.
+// Spring resistance when pulled away from the center: near the center the
+// wood follows the finger, and the farther out, the more it lags behind. With
+// 0.25 the finger has to travel a third more to reach the stop. 0 = none.
 const RESISTANCE = 0.25;
 
 const AXIS = {
@@ -29,7 +29,7 @@ const AXIS = {
 };
 
 
-// Del recorrido del dedo a la posición de la madera, y al revés.
+// From finger travel to wood position, and back.
 const woodFromFinger = finger => finger / (1 + (RESISTANCE * Math.abs(finger)) / TRAVEL);
 const fingerFromWood = wood => wood / (1 - (RESISTANCE * Math.abs(wood)) / TRAVEL);
 const FINGER_TRAVEL = fingerFromWood(TRAVEL);
@@ -45,7 +45,7 @@ const PitchBender = ({ onChange }) => {
         onChangeRef.current = onChange;
     }, [onChange]);
 
-    // El escenario mide STAGE_W unidades: se escala al ancho real del contenedor.
+    // The stage is STAGE_W units wide: it is scaled to the container's real width.
     useEffect(() => {
         const root = rootRef.current;
         const observer = new ResizeObserver(([entry]) => {
@@ -89,14 +89,14 @@ const PitchBender = ({ onChange }) => {
         try {
             e.currentTarget.setPointerCapture(e.pointerId);
         } catch {
-            // Sin captura el control igual funciona mientras el dedo siga encima.
+            // Without capture the control still works while the finger stays on it.
         }
         cancelAnimationFrame(s.raf);
         s.raf = null;
         s.pointerId = e.pointerId;
         s.startX = e.clientX;
         s.startY = e.clientY;
-        // Si se agarra mientras vuelve, se sigue desde donde está.
+        // If grabbed while springing back, it continues from where it is.
         s.startFinger = fingerFromWood(s.pos);
     };
 

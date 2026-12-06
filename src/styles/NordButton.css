@@ -26,7 +26,7 @@
     touch-action: none;
 }
 
-/* Recorte del botón de controles.png (75×40). */
+/* Flat button face, nord-button.png (75×40). */
 .nord-button-face {
     display: block;
     width: 100%;

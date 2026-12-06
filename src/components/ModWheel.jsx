@@ -6,13 +6,13 @@ import '../styles/ModWheel.css';
 
 const MAX = 127;
 
-// Geometría en píxeles de mod-wheel.png (131×724) y de la muesca (80×70).
+// Geometry in pixels of mod-wheel.png (131×724) and the notch (80×70).
 const IMAGE = { w: 131, h: 724 };
 const NOTCH = { w: 80, h: 70 };
-// Posición y alto de la muesca medidos en los 5 frames de referencia, de
-// abajo (0) a arriba (127). No sube en línea recta ni a velocidad pareja: en
-// el medio se corre un poco a la izquierda y avanza más rápido, y cerca de los
-// extremos se achata. Entre frames se interpola con una curva suave.
+// Notch position and height measured on the 5 reference frames, from bottom
+// (0) to top (127). It doesn't rise in a straight line or at an even speed: in
+// the middle it shifts a bit to the left and moves faster, and near the ends
+// it flattens. Between frames it is interpolated with a smooth curve.
 const KEYFRAMES = [
     { x: 55, y: 613, scale: 0.4 },
     { x: 54, y: 519, scale: 0.92 },
@@ -22,7 +22,7 @@ const KEYFRAMES = [
 ];
 
 
-// Catmull-Rom: pasa por cada keyframe sin quiebres entre tramos.
+// Catmull-Rom: goes through every keyframe with no kinks between segments.
 const catmullRom = (
     p0, p1, p2, p3, u
 ) => 0.5 * (
@@ -61,9 +61,9 @@ const notchStyle = (value) => {
 };
 
 
-// Rueda de modulación: se arrastra arriba y abajo y queda donde se la deja.
-// Toda la altura de la rueda en pantalla recorre de 0 a 127. Es controlada
-// (value viene de afuera) para poder seguir la perilla del Nord.
+// Modulation wheel: dragged up and down, it stays where it is left. The full
+// height of the wheel on screen spans 0 to 127. It is controlled (value comes
+// from outside) so it can follow the keyboard's own control.
 const ModWheel = ({ value, onChange, label }) => {
     const ref = useRef(null);
     const drag = useRef(null);
@@ -74,7 +74,7 @@ const ModWheel = ({ value, onChange, label }) => {
         try {
             e.currentTarget.setPointerCapture(e.pointerId);
         } catch {
-            // Sin captura igual funciona mientras el dedo siga encima.
+            // Without capture it still works while the finger stays on it.
         }
         drag.current = { pointerId: e.pointerId, startY: e.clientY, startValue: value };
     };

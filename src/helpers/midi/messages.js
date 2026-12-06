@@ -1,4 +1,4 @@
-// Bytes de los mensajes MIDI que manda la app. Los canales van de 1 a 16.
+// Bytes of the MIDI messages the app sends. Channels go from 1 to 16.
 
 const PITCH_BEND_MIN = 0;
 const PITCH_BEND_CENTER = 8192;
@@ -7,7 +7,7 @@ const PITCH_BEND_MAX = 16383;
 
 const statusByte = (type, channel) => {
     if (!Number.isInteger(channel) || channel < 1 || channel > 16) {
-        throw new RangeError(`Canal MIDI inválido: ${channel}`);
+        throw new RangeError(`Invalid MIDI channel: ${channel}`);
     }
     return type | (channel - 1);
 };
@@ -26,8 +26,8 @@ export const controlChange = (channel, controller, value) => [
 ];
 
 
-// Posición normalizada (-1 a 1) a valor de 14 bits. El centro cae exacto en 8192
-// y los extremos en 0 y 16383.
+// Normalized position (-1 to 1) to a 14-bit value. The center lands exactly on
+// 8192 and the ends on 0 and 16383.
 export const bendFromPosition = (position) => {
     const p = Math.min(1, Math.max(-1, position));
     if (p >= 0) return PITCH_BEND_CENTER + Math.round(p * (PITCH_BEND_MAX - PITCH_BEND_CENTER));

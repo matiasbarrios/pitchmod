@@ -1,8 +1,8 @@
 {
   "name": "nordmod",
   "private": true,
-  "version": "0.1.0",
-  "description": "Pitch bend, mod, sustain y rotary por MIDI USB para Nord Electro 6 y 7.",
+  "version": "1.0.0",
+  "description": "Pitch bend, vibrato wheel and sustain over USB MIDI, compatible with Nord Electro 6 and 7.",
   "type": "module",
   "engines": {
     "node": ">=22"

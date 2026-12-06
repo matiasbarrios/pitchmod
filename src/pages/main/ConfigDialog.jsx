@@ -17,8 +17,8 @@ const statusText = {
 
 
 const PortSelect = ({ label, ports, value, onChange, children }) => {
-    // Si el puerto guardado no está conectado, se muestra igual para que se vea
-    // qué se había elegido.
+    // If the saved port isn't connected, it is still shown so you can see what
+    // was chosen.
     const missing = value && !ports.some(p => p.name === value);
     return (
         <label className='config-row'>
@@ -56,13 +56,13 @@ const ConfigDialog = ({ open, onClose, midi }) => {
         if (!open && dialog.open) dialog.close();
     }, [open]);
 
-    // '' = "None" elegido a mano: no se vuelve a elegir el Nord por defecto.
+    // '' = "None" chosen by hand: the keyboard isn't picked by default again.
     const chooseInput = (name) => {
         const model = detectModel(name);
         update(model ? { inputName: name, model } : { inputName: name });
     };
 
-    // Lo mismo que SHIFT + KBD SPLIT en el panel, por el canal global.
+    // Same as SHIFT + KBD SPLIT on the panel, on the global channel.
     const setExtKbdToLo = () => {
         midi.send(controlChange(midi.globalChannel, CC_EXT_KBD_MODE, EXT_KBD_TO_LO));
     };
@@ -167,8 +167,8 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                     </label>
                 </section>
 
-                {/* La app no es oficial: el nombre del fabricante solo aparece para decir
-                    con qué es compatible. */}
+                {/* The app isn't official: the maker's name only appears to say what it is
+                    compatible with. */}
                 <p className='config-disclaimer'>
                     Independent app, not affiliated with, endorsed or sponsored by Clavia DMI AB.
                     Nord and Nord Electro are trademarks of their respective owners.

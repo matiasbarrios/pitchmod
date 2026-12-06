@@ -17,8 +17,8 @@
     </style>
 
 
-    <!-- En Android 12 o más nuevo la pantalla de carga es un color liso con el
-         ícono al centro: rojo, como la app. -->
+    <!-- On Android 12 and newer the launch screen is a solid color with the
+         icon in the center: red, like the app. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
         <item name="windowSplashScreenBackground">@color/nord_red</item>

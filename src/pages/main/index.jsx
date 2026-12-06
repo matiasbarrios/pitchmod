@@ -21,8 +21,8 @@ import MidiLed from '../../components/MidiLed.jsx';
 import ConfigDialog from './ConfigDialog.jsx';
 
 
-// Como mucho un mensaje de pitch bend cada 5 ms (200 por segundo): fluido para
-// el oído y lejos de saturar el MIDI USB.
+// At most one pitch bend message every 5 ms (200 per second): smooth to the
+// ear and far from saturating USB MIDI.
 const BEND_INTERVAL_MS = 5;
 const WHEEL_INTERVAL_MS = 10;
 
@@ -46,8 +46,8 @@ const MainPage = () => {
         isNord6Ref.current = isNord6;
     }, [midi.send, midi.performanceChannel, midi.globalChannel, isNord6]);
 
-    // Al arrancar, si no hay salida (ni elegida ni un Nord Electro conectado),
-    // se abre la configuración sola.
+    // On start, if there is no output (neither chosen nor a compatible keyboard
+    // connected), the configuration opens by itself.
     const hasOutput = Boolean(midi.output);
     const askedRef = useRef(false);
     useEffect(() => {
@@ -60,9 +60,9 @@ const MainPage = () => {
         sendRef.current(pitchBend(channelRef.current, value));
     }, BEND_INTERVAL_MS), []);
 
-    // Rueda. Electro 6: Amount del Effect 2 (el Vibe). Electro 7: CC1, el
-    // vibrato del Synth. Los dos por el canal global: en modo LO el canal
-    // externo solo lee CC64 y CC11.
+    // Wheel. Electro 6: Effect 2 Amount (the Vibe). Electro 7: CC1, the Synth
+    // vibrato. Both on the global channel: in LO mode the external channel only
+    // reads CC64 and CC11.
     const wheelSender = useMemo(() => createThrottledSender((value) => {
         const cc = isNord6Ref.current ? CC_EFFECT2_AMOUNT : CC_MOD_WHEEL;
         sendRef.current(controlChange(globalChannelRef.current, cc, value));
@@ -78,7 +78,7 @@ const MainPage = () => {
         wheelSender.push(value);
     };
 
-    // Elegir la sección prende el Effect 2 en modo Vibe sobre esa sección.
+    // Choosing a section turns Effect 2 on in Vibe mode for that section.
     const chooseVibeSource = (value) => {
         setVibeSource(value);
         const ch = midi.globalChannel;
@@ -87,8 +87,8 @@ const MainPage = () => {
         midi.send(controlChange(ch, CC_EFFECT2_SOURCE, value));
     };
 
-    // Lo que se toca en el teclado se refleja en la app. Electro 6: las luces
-    // del source y la perilla del Effect 2. Electro 7: la rueda física (CC1).
+    // What is played on the keyboard shows up in the app. Electro 6: the
+    // source lights and the Effect 2 knob. Electro 7: the physical wheel (CC1).
     const { subscribeControlChanges } = midi;
     useEffect(() => subscribeControlChanges((channel, cc, value) => {
         if (channel !== globalChannelRef.current) return;
@@ -108,14 +108,13 @@ const MainPage = () => {
         }
     }), [subscribeControlChanges, wheelSender]);
 
-    // Al cambiar de salida o de canal, el próximo valor sale aunque sea igual.
+    // After changing output or channel, the next value goes out even if equal.
     useEffect(() => {
         bendSender.reset();
     }, [bendSender, midi.output?.id, midi.performanceChannel]);
 
-    // Sustain prendido: CC64 = 127. Al apagarlo, al cambiar de canal o de
-    // salida, o al cerrar la página, CC64 = 0 donde estaba, para que no quede
-    // sostenido.
+    // Sustain on: CC64 = 127. When turning it off, changing channel or output,
+    // or closing the page, CC64 = 0 where it was, so nothing stays held.
     const { send, performanceChannel } = midi;
     useEffect(() => {
         if (!sustain) return undefined;

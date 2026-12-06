@@ -1,10 +1,11 @@
-// Modo Nord 6: las secciones en LO solo suenan con lo que llega por el canal del
-// External KBD. La app escucha lo que el Nord manda por su canal global (las
-// teclas) y lo devuelve por el canal External KBD, junto con el bend de la app.
+// Nord 6 mode: sections set to LO only play what arrives on the External KBD
+// channel. The app listens to what the keyboard sends on its global channel
+// (the keys) and sends it back on the External KBD channel, together with the
+// app's bend.
 //
-// Se reenvían solo los mensajes que la sección en LO lee por ese canal: notas,
-// sustain (CC64) y expresión (CC11). El resto (perillas, program change) se
-// descarta para no mandarle al Nord cosas que no corresponden.
+// Only the messages a LO section reads on that channel are forwarded: notes,
+// sustain (CC64) and expression (CC11). Everything else (knobs, program
+// change) is dropped so the keyboard doesn't get messages it shouldn't.
 
 const NOTE_OFF = 0x80;
 const NOTE_ON = 0x90;
@@ -14,7 +15,7 @@ const FORWARDED_CCS = new Set([64, 11]);
 
 export const createForwarder = ({ fromChannel, toChannel, send }) => {
     if (fromChannel === toChannel) {
-        throw new RangeError('El canal global y el External KBD tienen que ser distintos.');
+        throw new RangeError('The global and External KBD channels must be different.');
     }
     const held = new Set();
     const outStatus = type => type | (toChannel - 1);
@@ -36,8 +37,8 @@ export const createForwarder = ({ fromChannel, toChannel, send }) => {
         }
     };
 
-    // Apaga las notas que quedaron prendidas (al cambiar de modo, de canal o de
-    // dispositivo), para que no quede ninguna colgada.
+    // Turns off notes left on (when changing mode, channel or device), so none
+    // are left hanging.
     const releaseAll = () => {
         held.forEach(note => send([outStatus(NOTE_OFF), note, 0]));
         held.clear();

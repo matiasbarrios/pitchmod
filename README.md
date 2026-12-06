@@ -1,31 +1,35 @@
 # NordMod
 
-Pitch bend, modulación, sustain y rotary por MIDI USB desde el celular a los
-Nord Electro 6 y 7 de 61 teclas, que no traen pitch stick ni mod wheel.
+Pitch bend, vibrato wheel and sustain over USB MIDI from an Android phone,
+compatible with the 61-key Nord Electro 6 and 7, which have no pitch stick or
+mod wheel.
 
-## Desarrollo
+Independent app, not affiliated with, endorsed or sponsored by Clavia DMI AB.
+Nord and Nord Electro are trademarks of their respective owners.
 
-Con el Nord conectado por USB a la Mac:
+## Development
+
+With the keyboard connected to the Mac over USB:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abrí http://localhost:5180 en **Chrome** (tiene Web MIDI) y aceptá el permiso de
-MIDI. Arriba se eligen el modelo, el dispositivo y los canales.
+Open http://localhost:5180 in **Chrome** (it has Web MIDI) and accept the MIDI
+permission. The model, the MIDI ports and the channels are set in the
+Configuration dialog.
 
-**Nord Electro 6:** en el Nord, External KBD to Lo (Shift+KBD Split) y la sección
-que se quiere doblar en LO (Shift + su On/Off, LED rojo). La app escucha las
-teclas por el canal global y las devuelve por el canal External KBD junto con el
-bend. Si Reaper está haciendo el mismo reenvío, desarmá ese track: si no, las
-notas llegan dos veces.
+**Nord Electro 6:** on the keyboard, turn on External KBD to Lo (Shift + KBD
+Split) and set the section to bend to LO (Shift + its Zone Select, red LED).
+The app listens to the keys on the global channel and sends them back on the
+External KBD channel together with the bend. If Reaper is doing the same
+forwarding, disarm that track: otherwise notes arrive twice.
 
-**Nord Electro 7:** el bend va directo por el canal global, sin reenvío.
+**Nord Electro 7:** bend, the wheel (CC1) and sustain go straight to the
+global channel, with no forwarding.
 
 - `npm run lint`: lint.
-- `npm run cap-dev`: compila la web y la copia al proyecto Android.
-- `npm run cap-android`: abre el proyecto en Android Studio. Desde ahí, Run
-  instala la app en el celular.
-- `scripts/extract-pitch-wood.sh`: regenera la madera del pitch desde
-  `pitch-bender.png`.
+- `npm run cap-dev`: builds the web app and copies it into the Android project.
+- `npm run cap-android`: opens the project in Android Studio. From there, Run
+  installs the app on the phone.

@@ -1,5 +1,5 @@
-// Transporte MIDI con Web MIDI (Chrome en la Mac, para desarrollar). El de
-// Capacitor, para el celular, va a respetar la misma forma.
+// MIDI transport over Web MIDI (Chrome on the Mac and the Android WebView). A
+// native transport, if ever needed, should keep the same shape.
 
 const connected = ports => [...ports.values()]
     .filter(p => p.state === 'connected')
@@ -8,7 +8,7 @@ const connected = ports => [...ports.values()]
 
 export const createWebMidiTransport = async () => {
     if (!navigator.requestMIDIAccess) {
-        const error = new Error('Este navegador no tiene Web MIDI. Usá Chrome.');
+        const error = new Error('This browser has no Web MIDI. Use Chrome.');
         error.code = 'unsupported';
         throw error;
     }
@@ -28,7 +28,7 @@ export const createWebMidiTransport = async () => {
             const input = access.inputs.get(inputId);
             if (!input) return () => {};
             const handler = e => callback(e.data);
-            // Con addEventListener el puerto no se abre solo, como con onmidimessage.
+            // With addEventListener the port doesn't open by itself, as with onmidimessage.
             input.open();
             input.addEventListener('midimessage', handler);
             return () => input.removeEventListener('midimessage', handler);
