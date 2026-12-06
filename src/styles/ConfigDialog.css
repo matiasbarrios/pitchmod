@@ -118,6 +118,13 @@
     cursor: default;
 }
 
+.config-disclaimer {
+    margin: 0 0 14px;
+    opacity: 0.5;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
 .config-actions {
     display: flex;
     justify-content: flex-end;

@@ -24,7 +24,7 @@ const MidiLed = ({ subscribe, className = '' }) => {
         };
     }, [subscribe]);
 
-    return <span ref={ref} className={`led ${className}`} title='MIDI notes from the Nord' />;
+    return <span ref={ref} className={`led ${className}`} title='MIDI notes from the keyboard' />;
 };
 
 

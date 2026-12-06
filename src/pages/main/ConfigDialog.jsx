@@ -73,7 +73,7 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                 <h1>Configuration</h1>
 
                 <section>
-                    <h2>Nord MIDI device</h2>
+                    <h2>Keyboard MIDI device</h2>
                     {midi.status === 'ready' ? (
                         <>
                             <PortSelect
@@ -99,7 +99,7 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                 </section>
 
                 <section>
-                    <h2>Match Nord MIDI channels set in System settings</h2>
+                    <h2>Match the keyboard&apos;s MIDI channels set in System settings</h2>
                     <ChannelSelect
                         label='Global'
                         value={settings.globalChannel}
@@ -117,7 +117,7 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                 <section>
                     <h2>Model</h2>
                     <label className='config-row'>
-                        <span>Model</span>
+                        <span>Keyboard</span>
                         <select value={settings.model} onChange={e => update({ model: e.target.value })}>
                             {Object.entries(MODEL_NAMES).map(([key, name]) => (
                                 <option key={key} value={key}>{name}</option>
@@ -133,7 +133,7 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                             <li>
                                 <div className='config-step'>
                                     <span>
-                                        In the Nord Electro, activate <b>EXTERNAL KBD TO LO</b> by
+                                        Activate <b>EXTERNAL KBD TO LO</b> by
                                         pressing <b>SHIFT + KBD SPLIT</b>. The red LED below it should
                                         light up.
                                     </span>
@@ -166,6 +166,13 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                         />
                     </label>
                 </section>
+
+                {/* La app no es oficial: el nombre del fabricante solo aparece para decir
+                    con qué es compatible. */}
+                <p className='config-disclaimer'>
+                    Independent app, not affiliated with, endorsed or sponsored by Clavia DMI AB.
+                    Nord and Nord Electro are trademarks of their respective owners.
+                </p>
 
                 <div className='config-actions'>
                     <button type='submit'>Done</button>
