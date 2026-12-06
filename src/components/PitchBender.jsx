@@ -18,6 +18,10 @@ const WOOD_OFFSET = { x: -0.5, y: -4.5 };
 const TRAVEL = 54;
 // Constante de tiempo del resorte al soltar, en milisegundos.
 const SPRING_TAU_MS = 22;
+// Resistencia del resorte al alejarla del centro: cerca del centro la madera
+// sigue al dedo, y cuanto más lejos, más se queda atrás. Con 0.25 el dedo
+// tiene que recorrer un tercio más para llevarla al tope. 0 = sin resistencia.
+const RESISTANCE = 0.25;
 
 const AXIS = {
     x: Math.cos(ANGLE_DEG * Math.PI / 180),
@@ -25,11 +29,17 @@ const AXIS = {
 };
 
 
+// Del recorrido del dedo a la posición de la madera, y al revés.
+const woodFromFinger = finger => finger / (1 + (RESISTANCE * Math.abs(finger)) / TRAVEL);
+const fingerFromWood = wood => wood / (1 - (RESISTANCE * Math.abs(wood)) / TRAVEL);
+const FINGER_TRAVEL = fingerFromWood(TRAVEL);
+
+
 const PitchBender = ({ onChange }) => {
     const rootRef = useRef(null);
     const woodRef = useRef(null);
     const onChangeRef = useRef(onChange);
-    const state = useRef({ pointerId: null, startX: 0, startY: 0, startPos: 0, pos: 0, raf: null });
+    const state = useRef({ pointerId: null, startX: 0, startY: 0, startFinger: 0, pos: 0, raf: null });
 
     useEffect(() => {
         onChangeRef.current = onChange;
@@ -86,7 +96,8 @@ const PitchBender = ({ onChange }) => {
         s.pointerId = e.pointerId;
         s.startX = e.clientX;
         s.startY = e.clientY;
-        s.startPos = s.pos;
+        // Si se agarra mientras vuelve, se sigue desde donde está.
+        s.startFinger = fingerFromWood(s.pos);
     };
 
     const onPointerMove = (e) => {
@@ -96,7 +107,8 @@ const PitchBender = ({ onChange }) => {
         const dx = (e.clientX - s.startX) / scale;
         const dy = (e.clientY - s.startY) / scale;
         const along = dx * AXIS.x + dy * AXIS.y;
-        setPosition(Math.min(TRAVEL, Math.max(-TRAVEL, s.startPos + along)));
+        const finger = Math.min(FINGER_TRAVEL, Math.max(-FINGER_TRAVEL, s.startFinger + along));
+        setPosition(woodFromFinger(finger));
     };
 
     const onPointerEnd = (e) => {
