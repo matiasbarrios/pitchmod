@@ -8,15 +8,11 @@
 }
 
 .nord-button-label {
-    padding: 2px 8px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, #d4d6e2 0%, #b9bccb 100%);
-    color: #24242f;
+    color: #fff;
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 
 .nord-button-key {
