@@ -126,7 +126,7 @@ const MainPage = () => {
             <header className='top-bar'>
                 <MidiLed subscribe={midi.subscribeNotes} />
                 <button type='button' className='top-bar-config' onClick={() => setConfigOpen(true)}>
-                    Configuration
+                    Config
                 </button>
             </header>
             <section className='controls'>
