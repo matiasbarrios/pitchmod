@@ -8,11 +8,12 @@ wheel: plug in an Android phone or an iPhone and you have them.
   <img src="docs/screenshot.jpg" alt="Pitch Mod: pitch lever, vibrato wheel and Vibe button" width="280">
 </p>
 
-<!-- TODO: store URLs -->
+<!-- Store badges hidden until the apps are public; put the store URLs in and uncomment.
 <p align="center">
   <a href="#"><img src="docs/badges/google-play.png" alt="Get it on Google Play" height="40"></a>
   <a href="#"><img src="docs/badges/app-store.svg" alt="Download on the App Store" height="40"></a>
 </p>
+-->
 
 ## How it works
 
