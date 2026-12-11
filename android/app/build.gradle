@@ -48,6 +48,13 @@ android {
         }
     }
     buildTypes {
+        // Installs next to the Play Store app instead of over it: a debug build
+        // has another signature, and replacing the Play install would lose the
+        // closed-test enrollment.
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
         release {
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Debug build: another name on the home screen, so it can't be confused with the Play Store app. -->
+<resources>
+    <string name="app_name">Pitch Mod Dev</string>
+    <string name="title_activity_main">Pitch Mod Dev</string>
+</resources>
