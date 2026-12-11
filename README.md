@@ -75,6 +75,50 @@ On Android, MIDI goes through the WebView's Web MIDI. iOS has no Web MIDI, so
 there it goes through CoreMIDI with the app's own plugin,
 [`plugins/capacitor-core-midi`](plugins/capacitor-core-midi).
 
+## Setup checklist
+
+If the app connects but the bend does nothing, go through this list.
+
+### Both models
+
+- [ ] A **data** cable from the phone to the keyboard's **USB** port (not
+      a charge-only cable; the 5-pin MIDI jacks are not used).
+- [ ] Android: the phone supports USB OTG, and it is turned on if the phone
+      has a setting for it. Lightning iPhones: Apple's Lightning to USB
+      Camera Adapter.
+- [ ] In the app's **Config**, the keyboard shows up as both MIDI output
+      and input, and the model (Electro 6 or 7) is right.
+- [ ] In the keyboard's MIDI settings (Electro 6: **SHIFT + SYSTEM**, the
+      Program 1 button; Electro 7: **SHIFT + MIDI**, Program 3):
+  - [ ] **Global channel** is a channel, not **Off** (default 1).
+  - [ ] **Local Control** is **On** (it goes back to On at every power-up).
+- [ ] **Global** in Config matches the keyboard's Global channel.
+
+### Electro 6 only
+
+- [ ] **Control/Program Change mode**, CC: **Send & Receive** (the
+      default), so the Vibe button and **Set it now** reach the keyboard.
+- [ ] **External KBD** channel in the System menu is a channel, not
+      **Off** (default 16), and **different from Global**. If they are the
+      same, the app does not forward the keys and nothing bends.
+- [ ] **Ext Kb** in Config matches that channel.
+- [ ] **EXTERNAL KBD TO LO** is on: **SHIFT + KBD SPLIT**, red LED lit. The
+      **Set it now** button in Config does the same.
+- [ ] Every section you want to bend (Organ, Piano, Synth) is in **LO**:
+      **SHIFT + ZONE SELECT** on it until its **LO** LED is red. Sections left
+      in UP play as usual, without bend.
+- [ ] **Store the program.** EXTERNAL KBD TO LO and the LO zones are saved
+      per program: on another program, or after loading this one without
+      storing, they are gone and have to be set again. Storing needs
+      **Memory Protect** off (first page of the System menu).
+- [ ] Nothing else (a DAW, another app) is also echoing the keys to the
+      External KBD channel, or notes sound twice.
+
+### Electro 7 only
+
+- [ ] Nothing on the keyboard beyond the common list: bend and vibrato go
+      to the Global channel.
+
 ---
 
 Independent app, not affiliated with, endorsed or sponsored by Clavia DMI AB.
