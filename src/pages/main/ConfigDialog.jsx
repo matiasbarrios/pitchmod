@@ -2,12 +2,14 @@ import { useEffect, useRef } from 'react';
 import { controlChange } from '../../helpers/midi/messages.js';
 import { CC_EXT_KBD_MODE, EXT_KBD_TO_LO } from '../../helpers/midi/nordCC.js';
 import { detectModel } from '../../helpers/midi/useMidi.js';
+import Dropdown from '../../components/Dropdown.jsx';
 import MidiLed from '../../components/MidiLed.jsx';
 import '../../styles/ConfigDialog.css';
 
 
-const CHANNELS = Array.from({ length: 16 }, (_, i) => i + 1);
+const CHANNEL_OPTIONS = Array.from({ length: 16 }, (_, i) => ({ value: i + 1, label: String(i + 1) }));
 const MODEL_NAMES = { nord6: 'Nord Electro 6', nord7: 'Nord Electro 7' };
+const MODEL_OPTIONS = Object.entries(MODEL_NAMES).map(([value, label]) => ({ value, label }));
 
 const statusText = {
     pending: 'Waiting for MIDI access…',
@@ -20,29 +22,28 @@ const PortSelect = ({ label, ports, value, onChange, children }) => {
     // If the saved port isn't connected, it is still shown so you can see what
     // was chosen.
     const missing = value && !ports.some(p => p.name === value);
+    const options = [
+        { value: '', label: 'None' },
+        ...ports.map(p => ({ value: p.name, label: p.name })),
+        ...(missing ? [{ value, label: `${value} (not connected)` }] : []),
+    ];
     return (
-        <label className='config-row'>
+        <div className='config-row'>
             <span>{label}</span>
             <span className='config-control'>
                 {children}
-                <select value={value ?? ''} onChange={e => onChange(e.target.value)}>
-                    <option value=''>None</option>
-                    {ports.map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
-                    {missing && <option value={value}>{value} (not connected)</option>}
-                </select>
+                <Dropdown label={label} value={value ?? ''} options={options} onChange={onChange} />
             </span>
-        </label>
+        </div>
     );
 };
 
 
 const ChannelSelect = ({ label, value, onChange }) => (
-    <label className='config-row'>
+    <div className='config-row'>
         <span>{label}</span>
-        <select value={value} onChange={e => onChange(Number(e.target.value))}>
-            {CHANNELS.map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
-    </label>
+        <Dropdown label={label} value={value} options={CHANNEL_OPTIONS} onChange={onChange} />
+    </div>
 );
 
 
@@ -116,14 +117,15 @@ const ConfigDialog = ({ open, onClose, midi }) => {
 
                 <section>
                     <h2>Model</h2>
-                    <label className='config-row'>
+                    <div className='config-row'>
                         <span>Keyboard</span>
-                        <select value={settings.model} onChange={e => update({ model: e.target.value })}>
-                            {Object.entries(MODEL_NAMES).map(([key, name]) => (
-                                <option key={key} value={key}>{name}</option>
-                            ))}
-                        </select>
-                    </label>
+                        <Dropdown
+                            label='Keyboard'
+                            value={settings.model}
+                            options={MODEL_OPTIONS}
+                            onChange={model => update({ model })}
+                        />
+                    </div>
                 </section>
 
                 {settings.model === 'nord6' && (
