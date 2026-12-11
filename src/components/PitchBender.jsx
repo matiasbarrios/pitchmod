@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { dragSign } from '../helpers/flip.js';
 import woodUrl from '../assets/pitch-wood.png';
 import '../styles/PitchBender.css';
 
@@ -39,7 +40,7 @@ const PitchBender = ({ onChange }) => {
     const rootRef = useRef(null);
     const woodRef = useRef(null);
     const onChangeRef = useRef(onChange);
-    const state = useRef({ pointerId: null, startX: 0, startY: 0, startFinger: 0, pos: 0, raf: null });
+    const state = useRef({ pointerId: null, sign: 1, startX: 0, startY: 0, startFinger: 0, pos: 0, raf: null });
 
     useEffect(() => {
         onChangeRef.current = onChange;
@@ -96,6 +97,7 @@ const PitchBender = ({ onChange }) => {
         s.pointerId = e.pointerId;
         s.startX = e.clientX;
         s.startY = e.clientY;
+        s.sign = dragSign();
         // If grabbed while springing back, it continues from where it is.
         s.startFinger = fingerFromWood(s.pos);
     };
@@ -103,7 +105,7 @@ const PitchBender = ({ onChange }) => {
     const onPointerMove = (e) => {
         const s = state.current;
         if (e.pointerId !== s.pointerId) return;
-        const scale = rootRef.current.getBoundingClientRect().width / STAGE_W;
+        const scale = s.sign * rootRef.current.getBoundingClientRect().width / STAGE_W;
         const dx = (e.clientX - s.startX) / scale;
         const dy = (e.clientY - s.startY) / scale;
         const along = dx * AXIS.x + dy * AXIS.y;

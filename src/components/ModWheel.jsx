@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { dragSign } from '../helpers/flip.js';
 import notchUrl from '../assets/mod-wheel-notch.png';
 import wheelUrl from '../assets/mod-wheel.png';
 import '../styles/ModWheel.css';
@@ -76,14 +77,14 @@ const ModWheel = ({ value, onChange, label }) => {
         } catch {
             // Without capture it still works while the finger stays on it.
         }
-        drag.current = { pointerId: e.pointerId, startY: e.clientY, startValue: value };
+        drag.current = { pointerId: e.pointerId, startY: e.clientY, startValue: value, sign: dragSign() };
     };
 
     const onPointerMove = (e) => {
         const d = drag.current;
         if (!d || e.pointerId !== d.pointerId) return;
         const height = ref.current.getBoundingClientRect().height;
-        const next = d.startValue + ((d.startY - e.clientY) / height) * MAX;
+        const next = d.startValue + (d.sign * (d.startY - e.clientY) / height) * MAX;
         const clamped = Math.round(Math.min(MAX, Math.max(0, next)));
         if (clamped !== value) onChange(clamped);
     };

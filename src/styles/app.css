@@ -27,6 +27,18 @@ body {
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
+/* iPhone held upside down (see CapacitorView.swift): the page turns itself
+   around. The safe areas stay where the hardware is, so they swap sides. The
+   config dialog lives in the top layer, outside .app, and turns on its own. */
+.flipped .app {
+    transform: rotate(180deg);
+    padding: env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top) env(safe-area-inset-right);
+}
+
+.flipped .config-dialog {
+    transform: rotate(180deg);
+}
+
 .top-bar {
     display: flex;
     align-items: center;
