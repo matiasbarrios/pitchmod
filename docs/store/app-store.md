@@ -58,16 +58,18 @@ Pitch Mod is an independent app, not affiliated with, endorsed or sponsored by C
 
 ## App Review notes
 
-Pitch Mod is a MIDI controller for the Nord Electro 6 and 7 stage keyboards. It needs one of these keyboards connected to the iPhone or iPad over USB (USB-C to USB-B cable, or Apple's Lightning to USB Camera Adapter); it uses CoreMIDI and has no other function.
+Also the reply to App Review's request for information (2026-12-06). Attach the screen recording to the reply.
 
-Without a keyboard connected, the screen and controls work but no sound is produced, and Config shows no MIDI device. This is expected.
+1. Screen recording: attached. It was recorded on an iPhone running the latest iOS, connected to a Nord Electro 6 over USB, with the microphone on so the keyboard's sound can be heard. It starts by launching the app and shows the typical use: bending the pitch with the lever, moving the vibrato wheel, turning on the Vibe effect, and the Config screen. Since a screen recording cannot show the keyboard itself, a second video, filmed with a camera, shows the iPhone and the Nord Electro side by side and how the sound changes as the controls move: [CAMERA VIDEO URL]. The app has no accounts, no user-generated content and no paid content.
 
-Video of the app working with a Nord Electro: [VIDEO URL]
+2. Purpose and audience: Pitch Mod is for keyboard players who own a Nord Electro 6 or 7 (61-key models), stage keyboards made by Clavia. These models have no pitch stick and no modulation wheel. Pitch Mod turns an iPhone or iPad, connected to the keyboard by USB, into those missing controls: a pitch bend lever, a vibrato wheel, a Vibe effect button and an optional sustain button.
 
-What to look at:
-1. Pitch lever: drag it and the keyboard's pitch bends; it springs back to the center when released.
-2. Vibrato wheel: changes the vibrato amount on the keyboard.
-3. Vibe button (Electro 6): turns on the Vibe effect for Organ, Piano or Synth.
-4. Config: shows the keyboard as MIDI output and input, the MIDI channels and the model.
+3. Setup: connect the iPhone or iPad to the keyboard's USB port (USB-C to USB-B cable, or Apple's Lightning to USB Camera Adapter) and open the app. It finds the keyboard by itself; Config shows the MIDI device, channels and model, and on the Electro 6 the two keyboard settings needed. No login, account or sample files are needed. Without a Nord Electro connected, the screen and controls work but no sound is produced and Config shows no MIDI device; this is expected, since the app's only function is to control the keyboard.
 
-The app has no account, no in-app purchases and collects no data.
+4. External services: none. The app works offline and uses only CoreMIDI to talk to the keyboard over USB. It has no servers, analytics, authentication, payments or AI services.
+
+5. Regional differences: none. The app works the same in every region.
+
+6. Regulated industry or third-party material: not applicable. The app contains no third-party content. It mentions Nord Electro only to state compatibility, together with the notice that it is an independent app, not affiliated with, endorsed or sponsored by Clavia DMI AB.
+
+7. In-App Purchase: none. The app is free and has nothing to buy.
