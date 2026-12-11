@@ -8,6 +8,7 @@
     color: #f2eded;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
     font-size: 14px;
+    overflow: hidden;
 }
 
 .config-dialog::backdrop {
@@ -15,7 +16,49 @@
 }
 
 .config-dialog form {
-    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+}
+
+/* Holds the scrolling body and its bar; Done sits below, outside it. */
+.config-scroll {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.config-body {
+    flex: 1 1 auto;
+    padding: 20px 22px 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+.config-body::-webkit-scrollbar {
+    display: none;
+}
+
+/* Thin bar of its own (see ConfigDialog.jsx), inside the rounded corners. */
+.config-scrollbar {
+    position: absolute;
+    top: 10px;
+    right: 4px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+}
+
+.config-scrollbar-thumb {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.35);
 }
 
 .config-dialog h1 {
@@ -116,7 +159,10 @@
 
 .config-actions {
     display: flex;
+    flex: none;
     justify-content: flex-end;
+    padding: 12px 22px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .config-actions button {

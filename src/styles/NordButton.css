@@ -15,6 +15,19 @@
     text-transform: uppercase;
 }
 
+/* Group name in a light gray box with dark letters, like SYNTH VIB on the panel. */
+.nord-button-group {
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: #c9c9cd;
+    color: #3a2326;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
 .nord-button-key {
     display: block;
     width: 84px;

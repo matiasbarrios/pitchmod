@@ -26,6 +26,19 @@ export const controlChange = (channel, controller, value) => [
 ];
 
 
+// NRPN: four CCs. Parameter number in CC99 (MSB) and CC98 (LSB), value in
+// CC6 (MSB) and CC38 (LSB).
+export const nrpn = (channel, [msb, lsb], value) => {
+    const v = Math.max(0, Math.round(value));
+    return [
+        controlChange(channel, 99, msb),
+        controlChange(channel, 98, lsb),
+        controlChange(channel, 6, (v >> 7) & 0x7F),
+        controlChange(channel, 38, v & 0x7F),
+    ];
+};
+
+
 // Normalized position (-1 to 1) to a 14-bit value. The center lands exactly on
 // 8192 and the ends on 0 and 16383.
 export const bendFromPosition = (position) => {

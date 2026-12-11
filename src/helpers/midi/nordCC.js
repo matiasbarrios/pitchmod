@@ -2,7 +2,14 @@
 // (global channel). The names MIDI Monitor shows are the General MIDI ones and
 // have nothing to do with what they do on the keyboard.
 
-export const CC_MOD_WHEEL = 1; // Electro 7: Synth section vibrato.
+export const CC_MOD_WHEEL = 1; // Electro 7 73 / HP: Synth section vibrato.
+
+// Electro 7 61. It has no wheel and doesn't respond to CC1, so the app moves
+// the vibrato's own settings: Enable (CC50, the Synth VIBRATO button) and
+// Amount (NRPN 3:16; the display shows 0–10). Like a CC, the NRPN value goes
+// 0–127 in CC38 with CC6 at 0, and the keyboard scales it to the parameter.
+export const CC_SYNTH_VIB_ENABLE = 50; // 0 off, 127 on.
+export const NRPN_SYNTH_VIB_AMOUNT = [3, 16];
 export const CC_SUSTAIN = 64;
 
 // Electro 6: what SHIFT + KBD SPLIT sends when turning External KBD to Lo on.

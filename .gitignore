@@ -8,5 +8,5 @@ out/
 .swiftpm/
 .build/
 
-# Nord user manuals (PDF and extracted text), local reference only
-manuals/
+# Nord reference material (Clavia files), local only
+research/

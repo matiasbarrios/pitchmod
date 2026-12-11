@@ -12,7 +12,10 @@ const isActivationKey = e => e.key === ' ' || e.key === 'Enter';
 // It responds when the finger lands (pointerdown), without waiting for the
 // click, and takes a single finger, so it works while another finger uses
 // another control.
-const NordButton = ({ label, on, onChange, mode = 'toggle' }) => {
+// Like on the panel, it can have a boxed group name above (group) and the light
+// with its own text (ledLabel): SYNTH VIB over WHEEL. label stays the
+// accessible name.
+const NordButton = ({ label, on, onChange, mode = 'toggle', group, ledLabel }) => {
     const pointerRef = useRef(null);
     const momentary = mode === 'momentary';
 
@@ -41,8 +44,18 @@ const NordButton = ({ label, on, onChange, mode = 'toggle' }) => {
 
     return (
         <div className='nord-button'>
-            <span className='nord-button-label'>{label}</span>
-            <span className={`led ${on ? 'is-on' : ''}`} />
+            {group && <span className='nord-button-group'>{group}</span>}
+            {ledLabel ? (
+                <span className='nord-button-led-option'>
+                    <span className={`led ${on ? 'is-on' : ''}`} />
+                    {ledLabel}
+                </span>
+            ) : (
+                <>
+                    <span className='nord-button-label'>{label}</span>
+                    <span className={`led ${on ? 'is-on' : ''}`} />
+                </>
+            )}
             <button
                 type='button'
                 className={`nord-button-key ${momentary && on ? 'is-pressed' : ''}`}

@@ -33,10 +33,14 @@ const loadSettings = () => {
 
 
 // Model from the port name, if recognized ("Nord Electro 6 MIDI Output" →
-// nord6). Otherwise null, and the one chosen by hand stays.
-const detectModel = (name) => {
+// nord6). Otherwise null, and the one chosen by hand stays. The port name
+// doesn't tell a 7 61 from a 73/HP: an "Electro 7" is a 73/HP unless the 61
+// was already chosen by hand.
+const detectModel = (name, current) => {
     const match = /electro\s*([67])/i.exec(name ?? '');
-    return match ? `nord${match[1]}` : null;
+    if (!match) return null;
+    if (match[1] === '7' && current === 'nord7-61') return current;
+    return `nord${match[1]}`;
 };
 
 
@@ -102,7 +106,7 @@ export const useMidi = () => {
             if (defaultOutputName) next.outputName = defaultOutputName;
             if (defaultInputName) {
                 next.inputName = defaultInputName;
-                next.model = detectModel(defaultInputName) ?? s.model;
+                next.model = detectModel(defaultInputName, s.model) ?? s.model;
             }
             return next;
         });

@@ -3,7 +3,7 @@ import ModWheel from '../../components/ModWheel.jsx';
 import NordButton from '../../components/NordButton.jsx';
 import PitchBender from '../../components/PitchBender.jsx';
 import SourceButton from '../../components/SourceButton.jsx';
-import { bendFromPosition, controlChange, pitchBend } from '../../helpers/midi/messages.js';
+import { bendFromPosition, controlChange, nrpn, pitchBend } from '../../helpers/midi/messages.js';
 import {
     CC_EFFECT2_AMOUNT,
     CC_EFFECT2_ON,
@@ -11,8 +11,10 @@ import {
     CC_EFFECT2_TYPE,
     CC_MOD_WHEEL,
     CC_SUSTAIN,
+    CC_SYNTH_VIB_ENABLE,
     EFFECT2_SOURCES,
     EFFECT2_TYPE_VIBE,
+    NRPN_SYNTH_VIB_AMOUNT,
     nearestSource,
 } from '../../helpers/midi/nordCC.js';
 import { createThrottledSender } from '../../helpers/midi/throttle.js';
@@ -36,26 +38,36 @@ const MainPage = () => {
     const sendRef = useRef(midi.send);
     const channelRef = useRef(midi.performanceChannel);
     const globalChannelRef = useRef(midi.globalChannel);
+    const [synthVib, setSynthVib] = useState(false);
     const isNord6 = midi.settings.model === 'nord6';
+    const isNord761 = midi.settings.model === 'nord7-61';
     const isNord6Ref = useRef(isNord6);
+    const isNord761Ref = useRef(isNord761);
 
     useEffect(() => {
         sendRef.current = midi.send;
         channelRef.current = midi.performanceChannel;
         globalChannelRef.current = midi.globalChannel;
         isNord6Ref.current = isNord6;
-    }, [midi.send, midi.performanceChannel, midi.globalChannel, isNord6]);
+        isNord761Ref.current = isNord761;
+    }, [midi.send, midi.performanceChannel, midi.globalChannel, isNord6, isNord761]);
 
     const bendSender = useMemo(() => createThrottledSender((value) => {
         sendRef.current(pitchBend(channelRef.current, value));
     }, BEND_INTERVAL_MS), []);
 
-    // Wheel. Electro 6: Effect 2 Amount (the Vibe). Electro 7: CC1, the Synth
-    // vibrato. Both on the global channel: in LO mode the external channel only
-    // reads CC64 and CC11.
+    // Wheel. Electro 6: Effect 2 Amount (the Vibe). Electro 7 73 / HP: CC1, the
+    // Synth vibrato. Electro 7 61: the Synth vibrato Amount, by NRPN (it
+    // doesn't respond to CC1). All on the global channel: in LO mode the external
+    // channel only reads CC64 and CC11.
     const wheelSender = useMemo(() => createThrottledSender((value) => {
+        const ch = globalChannelRef.current;
+        if (isNord761Ref.current) {
+            nrpn(ch, NRPN_SYNTH_VIB_AMOUNT, value).forEach(m => sendRef.current(m));
+            return;
+        }
         const cc = isNord6Ref.current ? CC_EFFECT2_AMOUNT : CC_MOD_WHEEL;
-        sendRef.current(controlChange(globalChannelRef.current, cc, value));
+        sendRef.current(controlChange(ch, cc, value));
     }, WHEEL_INTERVAL_MS), []);
 
     useEffect(() => () => {
@@ -66,6 +78,13 @@ const MainPage = () => {
     const moveWheel = (value) => {
         setWheel(value);
         wheelSender.push(value);
+    };
+
+    // Electro 7 61: turns the Synth vibrato on or off, like the Synth section's
+    // VIBRATO button.
+    const toggleSynthVib = (on) => {
+        setSynthVib(on);
+        midi.send(controlChange(midi.globalChannel, CC_SYNTH_VIB_ENABLE, on ? 127 : 0));
     };
 
     // Choosing a section turns Effect 2 on in Vibe mode for that section.
@@ -82,6 +101,10 @@ const MainPage = () => {
     const { subscribeControlChanges } = midi;
     useEffect(() => subscribeControlChanges((channel, cc, value) => {
         if (channel !== globalChannelRef.current) return;
+        if (isNord761Ref.current) {
+            if (cc === CC_SYNTH_VIB_ENABLE) setSynthVib(value >= 64);
+            return;
+        }
         if (!isNord6Ref.current) {
             if (cc === CC_MOD_WHEEL) {
                 setWheel(value);
@@ -139,6 +162,16 @@ const MainPage = () => {
                             options={EFFECT2_SOURCES}
                             value={vibeSource}
                             onChange={chooseVibeSource}
+                        />
+                    )}
+                    {/* Named like the 73's button: with it on, the wheel moves the vibrato. */}
+                    {isNord761 && (
+                        <NordButton
+                            label='Synth Vib Wheel'
+                            group='Synth Vib'
+                            ledLabel='Wheel'
+                            on={synthVib}
+                            onChange={toggleSynthVib}
                         />
                     )}
                 </div>
