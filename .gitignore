@@ -7,3 +7,6 @@ out/
 # Swift Package Manager state of local plugins
 .swiftpm/
 .build/
+
+# Nord user manuals (PDF and extracted text), local reference only
+manuals/
