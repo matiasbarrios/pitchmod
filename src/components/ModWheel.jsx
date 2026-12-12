@@ -1,5 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { dragSign } from '../helpers/flip.js';
+import { createWheelRenderer } from '../helpers/wheelRenderer.js';
 import notchUrl from '../assets/mod-wheel-notch.png';
 import wheelUrl from '../assets/mod-wheel.png';
 import '../styles/ModWheel.css';
@@ -68,6 +69,41 @@ const notchStyle = (value) => {
 const ModWheel = ({ value, onChange, label }) => {
     const ref = useRef(null);
     const drag = useRef(null);
+    const canvasRef = useRef(null);
+    const renderer = useRef(null);
+    // Until WebGL is known to work, and if it ever fails, the picture with
+    // the notch on top is shown instead.
+    const [drawn, setDrawn] = useState(false);
+    const valueRef = useRef(value);
+    valueRef.current = value;
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        const wheel = createWheelRenderer(canvas);
+        if (!wheel) return undefined;
+        renderer.current = wheel;
+        wheel.draw(valueRef.current / MAX);
+        setDrawn(true);
+        const redraw = () => wheel.draw(valueRef.current / MAX);
+        const resize = new ResizeObserver(redraw);
+        resize.observe(canvas);
+        const lost = (e) => {
+            e.preventDefault();
+            renderer.current = null;
+            setDrawn(false);
+        };
+        canvas.addEventListener('webglcontextlost', lost);
+        return () => {
+            resize.disconnect();
+            canvas.removeEventListener('webglcontextlost', lost);
+            wheel.dispose();
+            renderer.current = null;
+        };
+    }, []);
+
+    useEffect(() => {
+        renderer.current?.draw(value / MAX);
+    }, [value]);
 
     const onPointerDown = (e) => {
         if (drag.current) return;
@@ -109,7 +145,10 @@ const ModWheel = ({ value, onChange, label }) => {
             onLostPointerCapture={onPointerEnd}
         >
             <img className='mod-wheel-image' src={wheelUrl} alt='' draggable={false} />
-            <img className='mod-wheel-notch' src={notchUrl} alt='' draggable={false} style={notchStyle(value)} />
+            <canvas ref={canvasRef} className='mod-wheel-canvas' />
+            {!drawn && (
+                <img className='mod-wheel-notch' src={notchUrl} alt='' draggable={false} style={notchStyle(value)} />
+            )}
         </div>
     );
 };
