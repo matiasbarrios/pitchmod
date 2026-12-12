@@ -23,10 +23,10 @@ uniform float uSlotAngle;   // radians, as drawn on screen
 uniform vec2 uSlot;         // half size of the slot on screen
 uniform float uShift;       // of the block along the slot
 
-const float VIEW = 0.6;     // how much the view leans towards the player
+const float VIEW = 0.3;     // how much the view leans towards the player
 const float DEPTH = 40.0;   // of the slot
 const vec3 BLOCK = vec3(50.0, 22.0, 45.0);   // half size
-const float BLOCK_Z = -15.0;                 // its center
+const float BLOCK_Z = -7.0;                  // its center: the top stands 38 above the panel
 const float ROUND = 6.0;
 const float SCOOP_RADIUS = 120.0;
 const float SCOOP_DEPTH = 10.0;  // at the middle of the top
@@ -117,19 +117,21 @@ float noise(vec2 p) {
     );
 }
 
-// Wood whose growth rings run along the block: fine lines on its long
-// faces, arcs on its ends.
+// Natural varnished wood, amber and even, with fine grain lines in long
+// arcs. The colors come from a sample of the original's finish.
 vec3 wood(vec3 q) {
-    vec2 ring = q.yz - vec2(-35.0, -90.0);
-    float warp = noise(q.xz * vec2(0.012, 0.04)) * 2.5 + noise(q.xy * vec2(0.03, 0.2)) * 0.6;
+    // The rings' center lies far below the block: on the top they follow
+    // its hollow in long arcs; on the ends they curve.
+    vec2 ring = q.yz - vec2(-60.0, -320.0);
+    float warp = noise(q.xz * vec2(0.012, 0.04)) * 2.0 + noise(q.xy * vec2(0.03, 0.2)) * 0.5;
     float r = length(ring) + warp;
-    float grain = smoothstep(0.55, 1.0, 0.5 + 0.5 * sin(r * 2.2));
+    float grain = smoothstep(0.45, 1.0, 0.5 + 0.5 * sin(r * 3.2));
     float fiber = noise(vec2(q.x * 0.04, r * 5.0));
     float blotch = noise(q.xz * 0.03 + q.y * 0.02);
-    vec3 light = vec3(0.88, 0.70, 0.44);
-    vec3 dark = vec3(0.74, 0.54, 0.31);
-    vec3 col = mix(light, dark, grain * 0.45 + blotch * 0.25);
-    return col * (0.93 + 0.12 * fiber);
+    vec3 light = vec3(0.88, 0.64, 0.30);
+    vec3 dark = vec3(0.79, 0.53, 0.18);
+    vec3 col = mix(light, dark, grain * 0.7 + blotch * 0.3);
+    return col * (0.95 + 0.08 * fiber);
 }
 
 void main() {
@@ -157,7 +159,10 @@ void main() {
 
     vec3 p = ro + f * t;
     vec3 n = normalAt(p);
-    vec3 l = normalize(vec3(-0.3, 0.3, 1.0));
+    // Light from above and a little to the left. It barely leans away from
+    // the player, so the block's shadow falls along the slot, inside it,
+    // and not onto the panel past the slot's far edge.
+    vec3 l = normalize(vec3(-0.3, 0.08, 1.0));
 
     // On the panel only the block's shadow is drawn; the page is the panel.
     bool onPanel = hit.y < 0.5 && p.z > -0.5;
