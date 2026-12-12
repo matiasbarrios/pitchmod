@@ -1,5 +1,5 @@
 // Nord 6 mode: sections set to LO only play what arrives on the External KBD
-// channel. The app listens to what the keyboard sends on its global channel
+// channel. Nord 5 the same with Part Upper and its Upper Split channel. The app listens to what the keyboard sends on its global channel
 // (the keys) and sends it back on the External KBD channel, together with the
 // app's bend.
 //
@@ -15,7 +15,7 @@ const FORWARDED_CCS = new Set([64, 11]);
 
 export const createForwarder = ({ fromChannel, toChannel, send }) => {
     if (fromChannel === toChannel) {
-        throw new RangeError('The global and External KBD channels must be different.');
+        throw new RangeError('The global and external channels must be different.');
     }
     const held = new Set();
     const outStatus = type => type | (toChannel - 1);

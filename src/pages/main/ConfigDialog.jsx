@@ -10,6 +10,7 @@ import '../../styles/ConfigDialog.css';
 const CHANNEL_OPTIONS = Array.from({ length: 16 }, (_, i) => ({ value: i + 1, label: String(i + 1) }));
 // 'nord7' is the 73 and HP (the value saved before the 61 had its own).
 const MODEL_NAMES = {
+    nord5: 'Nord Electro 5 (beta)',
     nord6: 'Nord Electro 6',
     'nord7-61': 'Nord Electro 7 61',
     nord7: 'Nord Electro 7 73 / HP',
@@ -141,9 +142,9 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                                 value={settings.globalChannel}
                                 onChange={c => update({ globalChannel: c })}
                             />
-                            {settings.model === 'nord6' && (
+                            {(settings.model === 'nord6' || settings.model === 'nord5') && (
                                 <ChannelSelect
-                                    label='Ext Kb'
+                                    label={settings.model === 'nord5' ? 'Upper Split' : 'Ext Kb'}
                                     value={settings.extChannel}
                                     onChange={c => update({ extChannel: c })}
                                 />
@@ -210,6 +211,44 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                                     </li>
                                     <li>
                                 Storing the program keeps the last Amount set with the wheel.
+                                    </li>
+                                </ul>
+                            </section>
+                        )}
+
+                        {settings.model === 'nord5' && (
+                            <section>
+                                <h2>Instructions</h2>
+                                <ul className='config-instructions'>
+                                    <li>
+                                        Electro 5 support is new: it follows the Electro 5&apos;s
+                                        MIDI specification, but it hasn&apos;t been tried on one yet.
+                                        If something doesn&apos;t respond, please let us know.
+                                    </li>
+                                    <li>
+                                        The Electro 5 only bends <b>Part Upper</b>, and only what reaches
+                                        it on its <b>Upper Split</b> channel. The app sends the notes you
+                                        play there, with the bend.
+                                    </li>
+                                    <li>
+                                        In the keyboard&apos;s <b>MIDI</b> menu, set <b>Channel Upper
+                                        Split</b> to a channel other than <b>Channel Global</b>, and set
+                                        both above to match. Set <b>Control Change Mode</b> to Receive or
+                                        Send/Receive.
+                                    </li>
+                                    <li>
+                                        Turn on <b>KB SPLIT</b> and, holding it, turn the <b>VALUE</b> dial
+                                        to the split point <b>MIDI Upper Rcv</b>. The keyboard then plays
+                                        Part Lower and the app plays Part Upper.
+                                    </li>
+                                    <li>
+                                        Put the sound you want to bend on <b>Part Upper</b>. Turn
+                                        Part Lower off, or keep it as an unbent layer.
+                                    </li>
+                                    <li>
+                                        The <b>Vibe</b> button turns on <b>Effect 2</b> in Vibe mode on
+                                        the <b>LO</b> or <b>UP</b> part, and the wheel sets its{' '}
+                                        <b>Rate</b>, the speed of the Vibe.
                                     </li>
                                 </ul>
                             </section>

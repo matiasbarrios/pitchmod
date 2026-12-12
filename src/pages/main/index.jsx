@@ -12,9 +12,16 @@ import {
     CC_MOD_WHEEL,
     CC_SUSTAIN,
     CC_SYNTH_VIB_ENABLE,
+    E5_CC_EFFECT2_ON,
+    E5_CC_EFFECT2_PART,
+    E5_CC_EFFECT2_RATE,
+    E5_CC_EFFECT2_TYPE,
+    E5_EFFECT2_PARTS,
+    E5_EFFECT2_TYPE_VIBE,
     EFFECT2_SOURCES,
     EFFECT2_TYPE_VIBE,
     NRPN_SYNTH_VIB_AMOUNT,
+    isE5Vibe,
     nearestSource,
 } from '../../helpers/midi/nordCC.js';
 import { createThrottledSender } from '../../helpers/midi/throttle.js';
@@ -41,8 +48,10 @@ const MainPage = () => {
     const [synthVib, setSynthVib] = useState(false);
     const isNord6 = midi.settings.model === 'nord6';
     const isNord761 = midi.settings.model === 'nord7-61';
+    const isNord5 = midi.settings.model === 'nord5';
     const isNord6Ref = useRef(isNord6);
     const isNord761Ref = useRef(isNord761);
+    const isNord5Ref = useRef(isNord5);
 
     useEffect(() => {
         sendRef.current = midi.send;
@@ -50,7 +59,8 @@ const MainPage = () => {
         globalChannelRef.current = midi.globalChannel;
         isNord6Ref.current = isNord6;
         isNord761Ref.current = isNord761;
-    }, [midi.send, midi.performanceChannel, midi.globalChannel, isNord6, isNord761]);
+        isNord5Ref.current = isNord5;
+    }, [midi.send, midi.performanceChannel, midi.globalChannel, isNord6, isNord761, isNord5]);
 
     const bendSender = useMemo(() => createThrottledSender((value) => {
         sendRef.current(pitchBend(channelRef.current, value));
@@ -58,15 +68,18 @@ const MainPage = () => {
 
     // Wheel. Electro 6: Effect 2 Amount (the Vibe). Electro 7 73 / HP: CC1, the
     // Synth vibrato. Electro 7 61: the Synth vibrato Amount, by NRPN (it
-    // doesn't respond to CC1). All on the global channel: in LO mode the external
-    // channel only reads CC64 and CC11.
+    // doesn't respond to CC1). Electro 5: Effect 2 Rate, the speed of its Vibe.
+    // All on the global channel: in LO mode the external channel only reads
+    // CC64 and CC11.
     const wheelSender = useMemo(() => createThrottledSender((value) => {
         const ch = globalChannelRef.current;
         if (isNord761Ref.current) {
             nrpn(ch, NRPN_SYNTH_VIB_AMOUNT, value).forEach(m => sendRef.current(m));
             return;
         }
-        const cc = isNord6Ref.current ? CC_EFFECT2_AMOUNT : CC_MOD_WHEEL;
+        let cc = CC_MOD_WHEEL;
+        if (isNord6Ref.current) cc = CC_EFFECT2_AMOUNT;
+        else if (isNord5Ref.current) cc = E5_CC_EFFECT2_RATE;
         sendRef.current(controlChange(ch, cc, value));
     }, WHEEL_INTERVAL_MS), []);
 
@@ -87,20 +100,38 @@ const MainPage = () => {
         midi.send(controlChange(midi.globalChannel, CC_SYNTH_VIB_ENABLE, on ? 127 : 0));
     };
 
-    // Choosing a section turns Effect 2 on in Vibe mode for that section.
+    // Choosing a section (Electro 6) or a part (Electro 5) turns Effect 2 on in
+    // Vibe mode for it.
     const chooseVibeSource = (value) => {
         setVibeSource(value);
         const ch = midi.globalChannel;
+        if (isNord5) {
+            midi.send(controlChange(ch, E5_CC_EFFECT2_ON, 127));
+            midi.send(controlChange(ch, E5_CC_EFFECT2_TYPE, E5_EFFECT2_TYPE_VIBE));
+            midi.send(controlChange(ch, E5_CC_EFFECT2_PART, value));
+            return;
+        }
         midi.send(controlChange(ch, CC_EFFECT2_ON, 127));
         midi.send(controlChange(ch, CC_EFFECT2_TYPE, EFFECT2_TYPE_VIBE));
         midi.send(controlChange(ch, CC_EFFECT2_SOURCE, value));
     };
 
     // What is played on the keyboard shows up in the app. Electro 6: the
-    // source lights and the Effect 2 knob. Electro 7: the physical wheel (CC1).
+    // source lights and the Effect 2 knob. Electro 5: the part lights and the
+    // Effect 2 Rate knob. Electro 7: the physical wheel (CC1).
     const { subscribeControlChanges } = midi;
     useEffect(() => subscribeControlChanges((channel, cc, value) => {
         if (channel !== globalChannelRef.current) return;
+        if (isNord5Ref.current) {
+            if (cc === E5_CC_EFFECT2_PART) setVibeSource(value >= 64 ? 127 : 0);
+            else if (cc === E5_CC_EFFECT2_ON && value === 0) setVibeSource(null);
+            else if (cc === E5_CC_EFFECT2_TYPE && !isE5Vibe(value)) setVibeSource(null);
+            else if (cc === E5_CC_EFFECT2_RATE) {
+                setWheel(value);
+                wheelSender.reset();
+            }
+            return;
+        }
         if (isNord761Ref.current) {
             if (cc === CC_SYNTH_VIB_ENABLE) setSynthVib(value >= 64);
             return;
@@ -120,6 +151,11 @@ const MainPage = () => {
             wheelSender.reset();
         }
     }), [subscribeControlChanges, wheelSender]);
+
+    // Each model has its own Vibe options: a light from the previous one would lie.
+    useEffect(() => {
+        setVibeSource(null);
+    }, [midi.settings.model]);
 
     // After changing output or channel, the next value goes out even if equal.
     useEffect(() => {
@@ -156,10 +192,10 @@ const MainPage = () => {
                 </div>
                 <div className='controls-right'>
                     <ModWheel label='Vibrato wheel' value={wheel} onChange={moveWheel} />
-                    {isNord6 && (
+                    {(isNord6 || isNord5) && (
                         <SourceButton
                             label='Vibe'
-                            options={EFFECT2_SOURCES}
+                            options={isNord5 ? E5_EFFECT2_PARTS : EFFECT2_SOURCES}
                             value={vibeSource}
                             onChange={chooseVibeSource}
                         />

@@ -29,5 +29,22 @@ export const EFFECT2_SOURCES = [
     { value: 127, label: 'Synth' },
 ];
 
+// Electro 5, Effect 2 (taken from its user manual, not yet tried on one).
+// Six types: Small Stone, Mu-Tron, Flanger, Chorus 1, Chorus 2, Vibe. With six
+// options over 0–127 the last one, Vibe, takes the top values.
+export const E5_CC_EFFECT2_ON = 80; // 0 off, 127 on.
+export const E5_CC_EFFECT2_TYPE = 61;
+export const E5_EFFECT2_TYPE_VIBE = 127;
+export const E5_CC_EFFECT2_RATE = 62;
+export const E5_CC_EFFECT2_PART = 72;
+
+export const E5_EFFECT2_PARTS = [
+    { value: 0, label: 'Lo' },
+    { value: 127, label: 'Up' },
+];
+
+// A Type value from the keyboard is Vibe if it falls on the last of the six.
+export const isE5Vibe = value => Math.round((value * 5) / 127) === 5;
+
 // The value coming from the keyboard, snapped to the nearest option.
 export const nearestSource = value => EFFECT2_SOURCES.reduce((best, s) => (Math.abs(s.value - value) < Math.abs(best.value - value) ? s : best)).value;

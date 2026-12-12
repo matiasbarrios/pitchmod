@@ -33,11 +33,11 @@ const loadSettings = () => {
 
 
 // Model from the port name, if recognized ("Nord Electro 6 MIDI Output" →
-// nord6). Otherwise null, and the one chosen by hand stays. The port name
+// nord6; also 5 and 7). Otherwise null, and the one chosen by hand stays. The port name
 // doesn't tell a 7 61 from a 73/HP: an "Electro 7" is a 73/HP unless the 61
 // was already chosen by hand.
 const detectModel = (name, current) => {
-    const match = /electro\s*([67])/i.exec(name ?? '');
+    const match = /electro\s*([567])/i.exec(name ?? '');
     if (!match) return null;
     if (match[1] === '7' && current === 'nord7-61') return current;
     return `nord${match[1]}`;
@@ -112,11 +112,13 @@ export const useMidi = () => {
         });
     }, [defaultInputName, defaultOutputName]);
     const { model, globalChannel, extChannel } = settings;
-    const forwarding = model === 'nord6' && globalChannel !== extChannel;
-    // Channel for bend and sustain. Nord 6: External KBD, along with the
-    // forwarded notes (that is what LO sections read). Nord 7: the global
-    // channel.
-    const performanceChannel = model === 'nord6' ? extChannel : globalChannel;
+    // Nord 6: extChannel is its External KBD channel. Nord 5: its Upper Split
+    // channel, the only one whose pitch bend it applies (to Part Upper).
+    const usesExtChannel = model === 'nord6' || model === 'nord5';
+    const forwarding = usesExtChannel && globalChannel !== extChannel;
+    // Channel for bend and sustain, along with the forwarded notes: what LO
+    // sections (6) or Part Upper (5) read. Nord 7: the global channel.
+    const performanceChannel = usesExtChannel ? extChannel : globalChannel;
 
     // The dependencies are the ids, not the objects: the port list is rebuilt
     // on every state change (for example, when opening the input), and that
