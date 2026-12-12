@@ -28,7 +28,8 @@ Adapter. Then:
   applies to: Organ, Piano or Synth.
 - **Sustain:** an optional on-screen button.
 
-On the **Electro 6**, the app listens to the keys and sends them back on the
+On the **Electro 5** (beta), the app plays Part Upper on its Upper Split
+channel in the same way. On the **Electro 6**, the app listens to the keys and sends them back on the
 External KBD channel together with the bend, so the sections set to LO bend.
 The Config screen shows how to set up the keyboard. On the **Electro 7**,
 everything goes straight to the global channel.
@@ -79,7 +80,7 @@ there it goes through CoreMIDI with the app's own plugin,
 
 If the app connects but the bend does nothing, go through this list.
 
-### Both models
+### All models
 
 - [ ] A **data** cable from the phone to the keyboard's **USB** port (not
       a charge-only cable; the 5-pin MIDI jacks are not used).
@@ -87,9 +88,11 @@ If the app connects but the bend does nothing, go through this list.
       has a setting for it. Lightning iPhones: Apple's Lightning to USB
       Camera Adapter.
 - [ ] In the app's **Config**, the keyboard shows up as both MIDI output
-      and input, and the model (Electro 6 or 7) is right.
-- [ ] In the keyboard's MIDI settings (Electro 6: **SHIFT + SYSTEM**, the
-      Program 1 button; Electro 7: **SHIFT + MIDI**, Program 3):
+      and input, and the model (Electro 5, 6 or 7) is right.
+- [ ] In the keyboard's MIDI settings (Electro 5: the **MIDI** menu button,
+      browse with the MENU dial and change with SHIFT + dial; Electro 6:
+      **SHIFT + SYSTEM**, the Program 1 button; Electro 7: **SHIFT + MIDI**,
+      Program 3):
   - [ ] **Global channel** is a channel, not **Off** (default 1).
   - [ ] **Local Control** is **On** (it goes back to On at every power-up).
 - [ ] **Global** in Config matches the keyboard's Global channel.
@@ -113,6 +116,28 @@ If the app connects but the bend does nothing, go through this list.
       **Memory Protect** off (first page of the System menu).
 - [ ] Nothing else (a DAW, another app) is also echoing the keys to the
       External KBD channel, or notes sound twice.
+
+### Electro 5 only (beta)
+
+Electro 5 support follows its MIDI specification but has not been tried on
+one yet. If something does not respond, please
+[open an issue](https://github.com/matiasbarrios/pitchmod/issues).
+
+- [ ] **Control Change Mode** in the MIDI menu: **Receive** or
+      **Send/Receive**, so the Vibe button reaches the keyboard.
+- [ ] **Channel Upper Split** in the MIDI menu is a channel, not **Off**
+      (the default is Off), and **different from Channel Global**.
+- [ ] **Upper Split** in Config matches that channel.
+- [ ] **KB SPLIT** is on, with the split point at **MIDI Upper Rcv**: hold
+      KB SPLIT and turn the VALUE dial to it. The keyboard then plays Part
+      Lower and the app plays Part Upper.
+- [ ] The sound you want to bend is on **Part Upper**: the Electro 5 only
+      bends Part Upper, and only what reaches it on the Upper Split channel.
+      Turn Part Lower off, or keep it as a layer without bend.
+- [ ] If the split is gone after changing programs, **store the program**
+      with **Memory Protect** off (first item of the System menu).
+- [ ] The wheel sets the **Rate** of the Vibe (Effect 2), its speed, not
+      its depth.
 
 ### Electro 7 only
 
