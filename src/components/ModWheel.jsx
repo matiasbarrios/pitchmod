@@ -1,67 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { dragSign } from '../helpers/flip.js';
 import { createWheelRenderer } from '../helpers/wheelRenderer.js';
-import notchUrl from '../assets/mod-wheel-notch.png';
 import wheelUrl from '../assets/mod-wheel.png';
 import '../styles/ModWheel.css';
 
 
 const MAX = 127;
-
-// Geometry in pixels of mod-wheel.png (131×724) and the notch (80×70).
-const IMAGE = { w: 131, h: 724 };
-const NOTCH = { w: 80, h: 70 };
-// Notch position and height measured on the 5 reference frames, from bottom
-// (0) to top (127). It doesn't rise in a straight line or at an even speed: in
-// the middle it shifts a bit to the left and moves faster, and near the ends
-// it flattens. Between frames it is interpolated with a smooth curve.
-const KEYFRAMES = [
-    { x: 55, y: 613, scale: 0.4 },
-    { x: 54, y: 519, scale: 0.92 },
-    { x: 52, y: 363, scale: 1 },
-    { x: 53, y: 180, scale: 0.62 },
-    { x: 55, y: 91, scale: 0.3 },
-];
-
-
-// Catmull-Rom: goes through every keyframe with no kinks between segments.
-const catmullRom = (
-    p0, p1, p2, p3, u
-) => 0.5 * (
-    2 * p1
-    + (p2 - p0) * u
-    + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
-    + (3 * p1 - p0 - 3 * p2 + p3) * u * u * u
-);
-
-const interpolate = (t, key) => {
-    const last = KEYFRAMES.length - 1;
-    const pos = Math.min(last, Math.max(0, t * last));
-    const i = Math.min(last - 1, Math.floor(pos));
-    const at = j => KEYFRAMES[Math.min(last, Math.max(0, j))][key];
-    return catmullRom(
-        at(i - 1), at(i), at(i + 1), at(i + 2), pos - i
-    );
-};
-
-
-const percent = (px, total) => `${(px / total) * 100}%`;
-
-const notchStyle = (value) => {
-    const t = value / MAX;
-    const x = interpolate(t, 'x');
-    const y = interpolate(t, 'y');
-    const scale = interpolate(t, 'scale');
-    return {
-        left: percent(x - NOTCH.w / 2, IMAGE.w),
-        top: percent(y - NOTCH.h / 2, IMAGE.h),
-        width: percent(NOTCH.w, IMAGE.w),
-        height: percent(NOTCH.h, IMAGE.h),
-        transform: `scaleY(${scale})`,
-        opacity: 0.55 + 0.45 * scale,
-    };
-};
-
 
 // Modulation wheel: dragged up and down, it stays where it is left. The full
 // height of the wheel on screen spans 0 to 127. It is controlled (value comes
@@ -71,32 +15,33 @@ const ModWheel = ({ value, onChange, label }) => {
     const drag = useRef(null);
     const canvasRef = useRef(null);
     const renderer = useRef(null);
-    // Until WebGL is known to work, and if it ever fails, the picture with
-    // the notch on top is shown instead.
-    const [drawn, setDrawn] = useState(false);
     const valueRef = useRef(value);
     valueRef.current = value;
 
+    // The wheel is drawn with WebGL over the picture of its frame. If the
+    // system takes the GPU context away (it can, with the app in the
+    // background), it is set up again when the context comes back.
     useEffect(() => {
         const canvas = canvasRef.current;
-        const wheel = createWheelRenderer(canvas);
-        if (!wheel) return undefined;
-        renderer.current = wheel;
-        wheel.draw(valueRef.current / MAX);
-        setDrawn(true);
-        const redraw = () => wheel.draw(valueRef.current / MAX);
-        const resize = new ResizeObserver(redraw);
-        resize.observe(canvas);
+        const redraw = () => renderer.current?.draw(valueRef.current / MAX);
+        const start = () => {
+            renderer.current = createWheelRenderer(canvas);
+            redraw();
+        };
         const lost = (e) => {
             e.preventDefault();
             renderer.current = null;
-            setDrawn(false);
         };
+        start();
+        const resize = new ResizeObserver(redraw);
+        resize.observe(canvas);
         canvas.addEventListener('webglcontextlost', lost);
+        canvas.addEventListener('webglcontextrestored', start);
         return () => {
             resize.disconnect();
             canvas.removeEventListener('webglcontextlost', lost);
-            wheel.dispose();
+            canvas.removeEventListener('webglcontextrestored', start);
+            renderer.current?.dispose();
             renderer.current = null;
         };
     }, []);
@@ -146,9 +91,6 @@ const ModWheel = ({ value, onChange, label }) => {
         >
             <img className='mod-wheel-image' src={wheelUrl} alt='' draggable={false} />
             <canvas ref={canvasRef} className='mod-wheel-canvas' />
-            {!drawn && (
-                <img className='mod-wheel-notch' src={notchUrl} alt='' draggable={false} style={notchStyle(value)} />
-            )}
         </div>
     );
 };

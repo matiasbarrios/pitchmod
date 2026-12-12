@@ -27,13 +27,6 @@
     pointer-events: none;
 }
 
-/* Notch that rises with the value. It flattens near the ends, like on a
-   cylinder seen from the front. */
-.mod-wheel-notch {
-    position: absolute;
-    pointer-events: none;
-}
-
 /* The wheel drawn with WebGL, over the picture's slot. */
 .mod-wheel-canvas {
     position: absolute;

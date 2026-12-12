@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { dragSign } from '../helpers/flip.js';
-import woodUrl from '../assets/pitch-wood.png';
+import { createPitchRenderer } from '../helpers/pitchRenderer.js';
 import '../styles/PitchBender.css';
 
 
@@ -9,20 +9,26 @@ import '../styles/PitchBender.css';
 const STAGE_W = 260;
 const STAGE_H = 130;
 const ANGLE_DEG = -15;
-const SLOT_W = 214;
+const SLOT_W = 157;
 const SLOT_H = 56;
-const WOOD_W = 117;
-const WOOD_H = 71;
-// Center of the wood relative to the center of the slot.
-const WOOD_OFFSET = { x: -0.5, y: -4.5 };
 // Maximum travel of the wood from the center, along the slot's axis.
+// The finger's feel is measured against it.
 const TRAVEL = 54;
+// How far the wood is drawn sliding each way: the short slot leaves it a
+// little less than its free space, which is (SLOT_W - 100) / 2, 100 being
+// the length of the block in pitchRenderer.js.
+const DRAWN_TRAVEL = 25;
 // Spring time constant on release, in milliseconds.
 const SPRING_TAU_MS = 22;
-// Spring resistance when pulled away from the center: near the center the
-// wood follows the finger, and the farther out, the more it lags behind. With
-// 0.25 the finger has to travel a third more to reach the stop. 0 = none.
-const RESISTANCE = 0.25;
+// Spring resistance when pulled away from the center: it grows towards the
+// stop, like a real spring. Near the center the wood follows the finger one
+// to one; at the stop it moves only EDGE_FOLLOW of what the finger moves.
+// To reach the stop the finger travels FINGER_REACH times the wood's travel.
+// A harder stop: lower EDGE_FOLLOW and, above all, higher FINGER_REACH, since
+// the finger's extra travel is what is felt. Above about 3 the curve starts
+// to turn back near the stop.
+const FINGER_REACH = 2.5;
+const EDGE_FOLLOW = 0.05;
 
 const AXIS = {
     x: Math.cos(ANGLE_DEG * Math.PI / 180),
@@ -30,16 +36,39 @@ const AXIS = {
 };
 
 
-// From finger travel to wood position, and back.
-const woodFromFinger = finger => finger / (1 + (RESISTANCE * Math.abs(finger)) / TRAVEL);
-const fingerFromWood = wood => wood / (1 - (RESISTANCE * Math.abs(wood)) / TRAVEL);
-const FINGER_TRAVEL = fingerFromWood(TRAVEL);
+// From finger travel to wood position, and back. With x the finger's share
+// of its travel, the wood's share is a cubic whose slope is 1 (in finger
+// units) at the center and EDGE_FOLLOW at the stop, and that ends at 1.
+const FINGER_TRAVEL = FINGER_REACH * TRAVEL;
+const C1 = FINGER_REACH;
+const C3 = FINGER_REACH * EDGE_FOLLOW - 2 + C1;
+const C2 = 1 - C1 - C3;
+const curve = x => x * (C1 + x * (C2 + x * C3));
+
+const woodFromFinger = (finger) => {
+    const x = Math.min(1, Math.abs(finger) / FINGER_TRAVEL);
+    return Math.sign(finger) * TRAVEL * curve(x);
+};
+
+// The curve always rises, so halving the interval finds its inverse.
+const fingerFromWood = (wood) => {
+    const target = Math.min(1, Math.abs(wood) / TRAVEL);
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        if (curve(mid) < target) lo = mid;
+        else hi = mid;
+    }
+    return Math.sign(wood) * FINGER_TRAVEL * (lo + hi) / 2;
+};
 
 
 const PitchBender = ({ onChange }) => {
     const rootRef = useRef(null);
-    const woodRef = useRef(null);
     const onChangeRef = useRef(onChange);
+    const canvasRef = useRef(null);
+    const renderer = useRef(null);
     const state = useRef({ pointerId: null, sign: 1, startX: 0, startY: 0, startFinger: 0, pos: 0, raf: null });
 
     useEffect(() => {
@@ -58,11 +87,41 @@ const PitchBender = ({ onChange }) => {
 
     useEffect(() => () => cancelAnimationFrame(state.current.raf), []);
 
+    // The wood is drawn with WebGL over the slot. If the system takes the GPU
+    // context away (it can, with the app in the background), it is set up
+    // again when the context comes back.
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        const redraw = () => renderer.current?.draw(state.current.pos / TRAVEL);
+        const start = () => {
+            renderer.current = createPitchRenderer(canvas, {
+                w: STAGE_W, h: STAGE_H, slotW: SLOT_W, slotH: SLOT_H, angleDeg: ANGLE_DEG, travel: DRAWN_TRAVEL,
+            });
+            redraw();
+        };
+        const lost = (e) => {
+            e.preventDefault();
+            renderer.current = null;
+        };
+        start();
+        const resize = new ResizeObserver(redraw);
+        resize.observe(canvas);
+        canvas.addEventListener('webglcontextlost', lost);
+        canvas.addEventListener('webglcontextrestored', start);
+        return () => {
+            resize.disconnect();
+            canvas.removeEventListener('webglcontextlost', lost);
+            canvas.removeEventListener('webglcontextrestored', start);
+            renderer.current?.dispose();
+            renderer.current = null;
+        };
+    }, []);
+
     const setPosition = (pos) => {
         const s = state.current;
         if (pos === s.pos) return;
         s.pos = pos;
-        woodRef.current.style.transform = `translate(${pos * AXIS.x}px, ${pos * AXIS.y}px)`;
+        renderer.current?.draw(pos / TRAVEL);
         onChangeRef.current?.(pos / TRAVEL);
     };
 
@@ -70,7 +129,9 @@ const PitchBender = ({ onChange }) => {
         const s = state.current;
         let last = performance.now();
         const step = (t) => {
-            const dt = t - last;
+            // The first frame's time can be earlier than the release: a
+            // negative step would push the wood out instead of back.
+            const dt = Math.max(0, t - last);
             last = t;
             const next = s.pos * Math.exp(-dt / SPRING_TAU_MS);
             if (Math.abs(next) < 0.4) {
@@ -148,24 +209,8 @@ const PitchBender = ({ onChange }) => {
                         transform: `rotate(${ANGLE_DEG}deg)`,
                     }}
                 />
-                <div
-                    className='pitch-bender-wood-anchor'
-                    style={{
-                        left: slotCenter.x + WOOD_OFFSET.x - WOOD_W / 2,
-                        top: slotCenter.y + WOOD_OFFSET.y - WOOD_H / 2,
-                    }}
-                >
-                    <img
-                        ref={woodRef}
-                        className='pitch-bender-wood'
-                        src={woodUrl}
-                        width={WOOD_W}
-                        height={WOOD_H}
-                        alt=''
-                        draggable={false}
-                    />
-                </div>
             </div>
+            <canvas ref={canvasRef} className='pitch-bender-canvas' />
         </div>
     );
 };

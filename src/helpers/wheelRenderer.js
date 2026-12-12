@@ -138,7 +138,7 @@ const compile = (gl, type, source) => {
 };
 
 
-// Returns null when there is no WebGL, so the caller keeps the picture.
+// Returns null when there is no WebGL: then only the picture shows.
 export const createWheelRenderer = (canvas) => {
     const gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false });
     if (!gl) return null;
@@ -153,7 +153,7 @@ export const createWheelRenderer = (canvas) => {
             throw new Error(gl.getProgramInfoLog(program));
         }
     } catch (error) {
-        console.warn('Mod wheel shader failed, using the picture', error);
+        console.warn('Mod wheel shader failed', error);
         return null;
     }
 
