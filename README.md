@@ -15,6 +15,17 @@ wheel: plug in an Android phone or an iPhone and you have them.
   -->
 </p>
 
+## Try it in the browser
+
+No phone at hand? Connect the keyboard to your Mac or PC over USB and open
+**[matiasbarrios.github.io/pitchmod](https://matiasbarrios.github.io/pitchmod/)**
+in **Chrome** or **Edge**. Accept the MIDI permission the browser asks for,
+then pick the keyboard in **Config**.
+
+- Safari has no Web MIDI: on a Mac, use Chrome.
+- A Mac needs no driver. On Windows, install the Nord USB MIDI driver
+  from nordkeyboards.com if the keyboard does not show up.
+
 ## How it works
 
 Connect the phone to the keyboard's USB port. A USB-C to USB-B cable is
