@@ -14,7 +14,10 @@ body,
 body {
     overflow: hidden;
     overscroll-behavior: none;
-    background: #8f1d2c url('../assets/texture.png') center / cover no-repeat;
+    /* A seamless 256 px tile of the panel's grain, repeated at a fixed size
+       so it never stretches when the window changes size. Its average color
+       is the app's background color (#8e1625). */
+    background: #8e1625 url('../assets/texture-tile.png') 0 0 / 384px repeat;
     color: #fff;
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     -webkit-tap-highlight-color: transparent;
