@@ -39,7 +39,7 @@ Adapter. Then:
   applies to: Organ, Piano or Synth.
 - **Sustain:** an optional on-screen button.
 
-On the **Electro 5** (beta), the app plays Part Upper on its Upper Split
+On the **Electro 5**, the app plays Part Upper on its Upper Split
 channel in the same way. On the **Electro 6**, the app listens to the keys and sends them back on the
 External KBD channel together with the bend, so the sections set to LO bend.
 The Config screen shows how to set up the keyboard. On the **Electro 7**,
@@ -128,11 +128,7 @@ If the app connects but the bend does nothing, go through this list.
 - [ ] Nothing else (a DAW, another app) is also echoing the keys to the
       External KBD channel, or notes sound twice.
 
-### Electro 5 only (beta)
-
-Electro 5 support follows its MIDI specification but has not been tried on
-one yet. If something does not respond, please
-[open an issue](https://github.com/matiasbarrios/pitchmod/issues).
+### Electro 5 only
 
 - [ ] **Control Change Mode** in the MIDI menu: **Receive** or
       **Send/Receive**, so the Vibe button reaches the keyboard.

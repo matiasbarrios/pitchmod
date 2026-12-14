@@ -29,7 +29,7 @@ export const EFFECT2_SOURCES = [
     { value: 127, label: 'Synth' },
 ];
 
-// Electro 5, Effect 2 (taken from its user manual, not yet tried on one).
+// Electro 5, Effect 2 (from its user manual; confirmed by Electro 5 users).
 // Six types: Small Stone, Mu-Tron, Flanger, Chorus 1, Chorus 2, Vibe. With six
 // options over 0–127 the last one, Vibe, takes the top values.
 export const E5_CC_EFFECT2_ON = 80; // 0 off, 127 on.

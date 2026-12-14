@@ -117,37 +117,105 @@ body {
         align-items: flex-start;
     }
 
+    /* The stage has empty room around the slot: pulled left so the stick
+       hugs the left edge like the wheel hugs the right one. */
+    .control-pitch {
+        margin-left: -50px;
+    }
+
+    /* The wheel on its own row, on the right; under it Sustain on the left
+       and the vibe button on the right, on one line. */
     .controls-right {
-        flex-direction: column;
-        align-items: flex-end;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            'wheel wheel'
+            'sustain vibe';
+        align-items: end;
+    }
+
+    .controls-right > .mod-wheel {
+        grid-area: wheel;
+        justify-self: end;
+    }
+
+    .control-vibe {
+        grid-area: vibe;
+    }
+
+    .control-sustain {
+        grid-area: sustain;
+        justify-self: start;
     }
 }
 
 /* Wide enough for the stick and the wheel side by side: staggered like on the
    Nord, the stick up on the left and the wheel starting where the stick ends.
    The stagger is the stick's slot bottom (the stage is 300 × 150, the slot
-   ends about 125 down). On a short screen (a phone on its side) the wheel
-   shrinks to fit the height left, which .controls gives as a container. */
+   ends about 125 down), so at full size they need 125 + 280 = 405 px of
+   height. On a short screen (a phone on its side) the stick, the stagger and
+   the wheel shrink together, by the same factor, to fit the height that
+   .controls (a container; 100cqh is its height inside the padding) leaves,
+   minus a little air: never below half size. */
 @media (min-width: 720px) {
     .controls {
         container-type: size;
         align-items: flex-start;
         align-content: center;
-        --stagger: 125px;
+        /* Resolved where it is used, inside the container. */
+        --fit: calc(100cqh - 16px);
+    }
+
+    .control-pitch {
+        width: clamp(150px, calc(var(--fit) * 300 / 405), 300px);
     }
 
     .controls-right {
-        margin-top: var(--stagger);
+        margin-top: clamp(62.5px, calc(var(--fit) * 125 / 405), 125px);
     }
 
     .mod-wheel {
-        height: clamp(160px, calc(100cqh - 32px - var(--stagger) - 16px), 280px);
+        height: clamp(140px, calc(var(--fit) * 280 / 405), 280px);
     }
 }
 
-/* At the bottom and centered, below all the controls. */
-.bottom-bar {
-    display: flex;
-    justify-content: center;
-    padding: 0 16px 20px;
+/* A phone on its side: every pixel of height goes to the controls. They also
+   take the top bar's height: the bar only has the light on the far left and
+   Config on the far right, and the stick and the wheel never reach either.
+   The bar stays on top for its two items but lets touches through elsewhere.
+   No padding around the controls, and just enough air for the tilted
+   wheel's bottom end. The bar is 37 px: 6 + 25 (Config) + 6. */
+@media (min-width: 720px) and (max-height: 500px) {
+    .top-bar {
+        position: relative;
+        z-index: 1;
+        padding-block: 6px;
+        pointer-events: none;
+    }
+
+    .top-bar > * {
+        pointer-events: auto;
+    }
+
+    .controls {
+        margin-top: -37px;
+        padding-block: 0;
+        --fit: calc(100cqh - 8px);
+    }
+}
+
+/* Side by side, Sustain takes no height: in the bottom-left corner, which the
+   stick, up on the left, never reaches. Placed in .controls, which sits inside
+   .app's safe-area padding, so it stays clear of Android's navigation buttons
+   and the iPhone's notch. */
+@media (min-width: 720px) {
+    .controls {
+        position: relative;
+    }
+
+    .control-sustain {
+        position: absolute;
+        left: 16px;
+        bottom: 8px;
+    }
 }

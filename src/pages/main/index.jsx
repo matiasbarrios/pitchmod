@@ -193,30 +193,36 @@ const MainPage = () => {
                 <div className='controls-right'>
                     <ModWheel label='Vibrato wheel' value={wheel} onChange={moveWheel} />
                     {(isNord6 || isNord5) && (
-                        <SourceButton
-                            label='Vibe'
-                            options={isNord5 ? E5_EFFECT2_PARTS : EFFECT2_SOURCES}
-                            value={vibeSource}
-                            onChange={chooseVibeSource}
-                        />
+                        <div className='control-vibe'>
+                            <SourceButton
+                                label='Vibe'
+                                options={isNord5 ? E5_EFFECT2_PARTS : EFFECT2_SOURCES}
+                                value={vibeSource}
+                                onChange={chooseVibeSource}
+                            />
+                        </div>
                     )}
                     {/* Named like the 73's button: with it on, the wheel moves the vibrato. */}
                     {isNord761 && (
-                        <NordButton
-                            label='Synth Vib Wheel'
-                            group='Synth Vib'
-                            ledLabel='Wheel'
-                            on={synthVib}
-                            onChange={toggleSynthVib}
-                        />
+                        <div className='control-vibe'>
+                            <NordButton
+                                label='Synth Vib Wheel'
+                                group='Synth Vib'
+                                ledLabel='Wheel'
+                                on={synthVib}
+                                onChange={toggleSynthVib}
+                            />
+                        </div>
+                    )}
+                    {/* Placed by app.css: left of the vibe button when stacked,
+                        in the bottom-left corner when side by side. */}
+                    {midi.settings.showSustain && (
+                        <div className='control-sustain'>
+                            <NordButton label='Sustain' mode='momentary' on={sustain} onChange={setSustain} />
+                        </div>
                     )}
                 </div>
             </section>
-            {midi.settings.showSustain && (
-                <footer className='bottom-bar'>
-                    <NordButton label='Sustain' mode='momentary' on={sustain} onChange={setSustain} />
-                </footer>
-            )}
             <ConfigDialog open={configOpen} onClose={() => setConfigOpen(false)} midi={midi} />
         </main>
     );

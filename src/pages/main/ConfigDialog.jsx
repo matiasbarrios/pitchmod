@@ -10,7 +10,7 @@ import '../../styles/ConfigDialog.css';
 const CHANNEL_OPTIONS = Array.from({ length: 16 }, (_, i) => ({ value: i + 1, label: String(i + 1) }));
 // 'nord7' is the 73 and HP (the value saved before the 61 had its own).
 const MODEL_NAMES = {
-    nord5: 'Nord Electro 5 (beta)',
+    nord5: 'Nord Electro 5',
     nord6: 'Nord Electro 6',
     'nord7-61': 'Nord Electro 7 61',
     nord7: 'Nord Electro 7 73 / HP',
@@ -220,11 +220,6 @@ const ConfigDialog = ({ open, onClose, midi }) => {
                             <section>
                                 <h2>Instructions</h2>
                                 <ul className='config-instructions'>
-                                    <li>
-                                        Electro 5 support is new: it follows the Electro 5&apos;s
-                                        MIDI specification, but it hasn&apos;t been tried on one yet.
-                                        If something doesn&apos;t respond, please let us know.
-                                    </li>
                                     <li>
                                         The Electro 5 only bends <b>Part Upper</b>, and only what reaches
                                         it on its <b>Upper Split</b> channel. The app sends the notes you
