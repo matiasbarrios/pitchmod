@@ -95,6 +95,56 @@ body {
     width: 300px;
 }
 
+/* Narrower than the staggered layout below: always one above the other, so
+   there is no in-between width where they sit side by side on one line. */
+@media (max-width: 719.98px) {
+    .controls {
+        flex-direction: column;
+        flex-wrap: nowrap;
+    }
+
+    /* The stick to the left and the wheel to the right, leaving room between
+       them for the hand, as on the Nord; the vibe button under the wheel, on
+       the right too. Both columns share one width, capped so on a wider
+       screen they don't drift too far apart. */
+    .controls-left,
+    .controls-right {
+        width: 100%;
+        max-width: 440px;
+    }
+
+    .controls-left {
+        align-items: flex-start;
+    }
+
+    .controls-right {
+        flex-direction: column;
+        align-items: flex-end;
+    }
+}
+
+/* Wide enough for the stick and the wheel side by side: staggered like on the
+   Nord, the stick up on the left and the wheel starting where the stick ends.
+   The stagger is the stick's slot bottom (the stage is 300 × 150, the slot
+   ends about 125 down). On a short screen (a phone on its side) the wheel
+   shrinks to fit the height left, which .controls gives as a container. */
+@media (min-width: 720px) {
+    .controls {
+        container-type: size;
+        align-items: flex-start;
+        align-content: center;
+        --stagger: 125px;
+    }
+
+    .controls-right {
+        margin-top: var(--stagger);
+    }
+
+    .mod-wheel {
+        height: clamp(160px, calc(100cqh - 32px - var(--stagger) - 16px), 280px);
+    }
+}
+
 /* At the bottom and centered, below all the controls. */
 .bottom-bar {
     display: flex;
