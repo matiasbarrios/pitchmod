@@ -5,7 +5,7 @@ from your phone over USB MIDI. These keyboards have no pitch stick or mod
 wheel: plug in an Android phone or an iPhone and you have them.
 
 <p align="center">
-  <img src="docs/screenshot.jpg" alt="Pitch Mod: pitch lever, vibrato wheel and Vibe button" width="280">
+  <img src="docs/screenshot.jpg" alt="Pitch Mod: pitch lever, vibrato wheel and Vibe button" width="540">
 </p>
 
 <p align="center">
