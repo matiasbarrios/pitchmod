@@ -25,9 +25,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # The privacy and support pages in docs/ are linked from both stores:
+      # they must stay at /privacy and /support next to the web app.
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_docs_site
+      - run: |
+          mkdir site
+          cp -R _docs_site/. site/
+          cp -R dist/. site/
+          test -f site/privacy.html && test -f site/support.html && test -f site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build
